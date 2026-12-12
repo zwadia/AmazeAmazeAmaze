@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mission Control · AmazeAmazeAmaze</title>
+<style>
+  :root {
+    --bg: #070b10;
+    --panel: #0e151d;
+    --panel2: #121b25;
+    --line: #1e2b38;
+    --text: #e3ebf2;
+    --muted: #7f8e9d;
+    --dim: #4f5d6b;
+    --green: #35d07f;
+    --amber: #f2a93b;
+    --red: #ff5d5d;
+    --cyan: #4cc3f0;
+    --violet: #a78bfa;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
+    font: 14px/1.35 -apple-system, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  body { display: flex; flex-direction: column; padding: 10px 12px; gap: 10px; min-height: 100vh; }
+  .num { font-variant-numeric: tabular-nums; }
+
+  /* header */
+  header { display: grid; grid-template-columns: auto 1fr auto auto; align-items: center; gap: 22px;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 8px 16px; }
+  .brand { display: flex; flex-direction: column; }
+  .brand .t { font-size: 12px; letter-spacing: .22em; color: var(--muted); text-transform: uppercase; }
+  .brand .n { font-size: 20px; font-weight: 700; letter-spacing: .02em; }
+  .brand .n small { font-weight: 500; color: var(--muted); font-size: 14px; margin-left: 6px; }
+  .clock { display: flex; align-items: baseline; gap: 18px; justify-content: center; }
+  .clock .tick { font: 700 30px var(--mono); letter-spacing: .02em; }
+  .clock .tick span { color: var(--dim); font-size: 18px; }
+  .clock .left { font-size: 22px; font-weight: 600; }
+  .clock .left small { color: var(--muted); font-size: 13px; font-weight: 500; margin-left: 4px; }
+  .hblock { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+  .hblock .lab { font-size: 11px; letter-spacing: .16em; color: var(--muted); text-transform: uppercase; }
+  .pill { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: 17px; }
+  .dot { width: 11px; height: 11px; border-radius: 50%; background: var(--dim); box-shadow: 0 0 0 3px rgba(255,255,255,.04); }
+  .dot.ok { background: var(--green); box-shadow: 0 0 10px var(--green); animation: pulse 2s infinite; }
+  .dot.bad { background: var(--red); }
+  .dot.warn { background: var(--amber); }
+  @keyframes pulse { 50% { opacity: .45; } }
+  .sub { font: 12px var(--mono); color: var(--muted); }
+
+  /* tiles */
+  .tiles { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1.05fr) minmax(0, 1fr) minmax(0, 1.05fr) minmax(0, 1.4fr); gap: 10px; }
+  .tile { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px 10px;
+    display: flex; flex-direction: column; min-width: 0; }
+  .tile .lab { font-size: 12px; letter-spacing: .16em; color: var(--muted); text-transform: uppercase; white-space: nowrap; }
+  .tile .val { font-size: 38px; font-weight: 700; line-height: 1.1; margin-top: 4px; white-space: nowrap;
+    font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; }
+  .tile .val small { font-size: 18px; color: var(--muted); font-weight: 600; margin-left: 4px; }
+  .tile .note { font-size: 13px; color: var(--muted); margin-top: auto; padding-top: 2px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .tile .note b { color: var(--text); font-weight: 600; }
+  .up { color: var(--green); } .down { color: var(--red); }
+  .tile.gonogo { border-width: 2px; }
+  .tile.gonogo.go { border-color: var(--green); background: linear-gradient(180deg, rgba(53,208,127,.10), var(--panel) 70%); }
+  .tile.gonogo.hold { border-color: var(--amber); background: linear-gradient(180deg, rgba(242,169,59,.10), var(--panel) 70%); }
+  .gng { display: flex; align-items: center; gap: 14px; margin-top: 2px; }
+  .gng .verdict { font-size: 40px; font-weight: 800; letter-spacing: .06em; }
+  .go .verdict { color: var(--green); } .hold .verdict { color: var(--amber); }
+  .gng .cmp { font-size: 13px; color: var(--muted); line-height: 1.45; }
+  .gng .cmp b { color: var(--text); font-size: 17px; font-variant-numeric: tabular-nums; }
+
+  /* main grid */
+  main { flex: 1; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr) minmax(0, 1.1fr); gap: 10px; min-height: 0; }
+  .col { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px 10px;
+    display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+  .panel h2 { margin: 0 0 6px; font-size: 12px; font-weight: 600; letter-spacing: .16em; color: var(--muted);
+    text-transform: uppercase; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .panel h2 .aside { letter-spacing: 0; text-transform: none; font-weight: 500; color: var(--dim); font-size: 12px; }
+  .grow { flex: 1; }
+  .chart { flex: 1; min-height: 0; position: relative; }
+  .chart svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .legend { display: flex; gap: 14px; font-size: 12px; color: var(--muted); }
+  .legend i { display: inline-block; width: 12px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 5px; }
+
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th { text-align: left; font-size: 11px; color: var(--dim); font-weight: 600; letter-spacing: .1em; text-transform: uppercase;
+    padding: 2px 6px 4px; border-bottom: 1px solid var(--line); }
+  td { padding: 2px 6px; border-bottom: 1px solid rgba(30,43,56,.6); white-space: nowrap; font-size: 13.5px; }
+  tr.grp td { color: var(--muted); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; padding-top: 6px; border-bottom: none; }
+  .bar { display: inline-block; width: 90px; height: 9px; background: #1a2430; border-radius: 5px; overflow: hidden; vertical-align: middle; margin-right: 6px; }
+  .bar > i { display: block; height: 100%; border-radius: 5px; background: var(--green); }
+  .bar.amber > i { background: var(--amber); } .bar.red > i { background: var(--red); }
+  .tag { display: inline-block; font: 600 11px var(--mono); padding: 1px 6px; border-radius: 4px; letter-spacing: .04em; }
+  .tag.ok { background: rgba(53,208,127,.15); color: var(--green); }
+  .tag.fail { background: rgba(255,93,93,.18); color: var(--red); }
+  .tag.anom { background: rgba(242,169,59,.16); color: var(--amber); }
+  .tag.ev { background: rgba(76,195,240,.14); color: var(--cyan); }
+  .tag.msg { background: rgba(167,139,250,.16); color: var(--violet); }
+  .tag.dim { background: #18222d; color: var(--muted); }
+  .muted { color: var(--muted); } .dimc { color: var(--dim); }
+
+  .feed { overflow: hidden; flex: 1; font-size: 13px; -webkit-mask-image: linear-gradient(to bottom, #000 88%, transparent); mask-image: linear-gradient(to bottom, #000 88%, transparent); }
+  .feed .row { display: grid; grid-template-columns: 52px 54px 1fr; gap: 8px; padding: 3px 0; border-bottom: 1px solid rgba(30,43,56,.6); align-items: start; }
+  .feed .row .tk { font: 12px var(--mono); color: var(--dim); padding-top: 1px; }
+  .feed .row .tx { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; color: #c9d4de; }
+  .feed .row .tx b { color: var(--amber); font-weight: 600; }
+
+  .console { flex: 1; background: #05080c; border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px;
+    font: 11.5px/1.38 var(--mono); color: #a9c2a9; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; }
+  .console div { white-space: pre; overflow: hidden; text-overflow: ellipsis; flex-shrink: 0; }
+  .console .unavail { color: var(--amber); white-space: normal; }
+
+  .flights td { font-size: 13px; vertical-align: top; }
+  .flights td:last-child { white-space: normal; }
+  .lb { display: flex; gap: 6px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 6px 10px; align-items: stretch; }
+  .lb .h { font-size: 11px; letter-spacing: .16em; color: var(--muted); text-transform: uppercase; align-self: center; margin-right: 6px; line-height: 1.2; }
+  .lb .c { flex: 1; min-width: 0; padding: 3px 8px; border-radius: 6px; background: var(--panel2); }
+  .lb .c .r { font: 600 12px var(--mono); color: var(--dim); }
+  .lb .c .nm { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .lb .c .v { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .lb .c.us { background: rgba(53,208,127,.12); outline: 1px solid var(--green); }
+  .lb .c.us .nm { color: var(--green); }
+  .stale { color: var(--amber); }
+  #err { font: 12px var(--mono); color: var(--amber); }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="t">Mission Control · Space Race</div>
+    <div class="n">AmazeAmazeAmaze <small id="co">co-36922</small></div>
+  </div>
+  <div class="clock">
+    <div class="tick num" id="tick">T —</div>
+    <div class="left num" id="left">—</div>
+  </div>
+  <div class="hblock">
+    <div class="lab">Agent · FreeHand</div>
+    <div class="pill"><span class="dot" id="agentDot"></span><span id="agentState">—</span></div>
+    <div class="sub" id="agentSub">—</div>
+  </div>
+  <div class="hblock">
+    <div class="lab">Cornwall weather</div>
+    <div class="pill"><span class="dot" id="wxDot"></span><span id="wx">—</span></div>
+    <div class="sub" id="wxSub">—</div>
+  </div>
+</header>
+
+<section class="tiles">
+  <div class="tile"><div class="lab">Net value · rank</div><div class="val" id="nev">—</div><div class="note" id="nevNote">—</div></div>
+  <div class="tile"><div class="lab">Cash</div><div class="val" id="cash">—</div><div class="note" id="cashNote">—</div></div>
+  <div class="tile"><div class="lab">Income / tick</div><div class="val" id="inc">—</div><div class="note" id="incNote">—</div></div>
+  <div class="tile"><div class="lab">Satellites earning</div><div class="val" id="sats">—</div><div class="note" id="satsNote">—</div></div>
+  <div class="tile"><div class="lab">Power price</div><div class="val" id="price">—</div><div class="note" id="priceNote">—</div></div>
+  <div class="tile gonogo" id="gngTile"><div class="lab">Next flight · go / no-go</div>
+    <div class="gng"><div class="verdict" id="gng">—</div><div class="cmp" id="gngCmp">—</div></div>
+    <div class="note" id="gngNote">one geosat's income × ticks left ÷ 3 vs flight cost</div></div>
+</section>
+
+<main>
+  <div class="col">
+    <div class="panel grow"><h2>Cash and net value <span class="legend"><span><i style="background:var(--cyan)"></i>cash</span><span><i style="background:var(--violet)"></i>net value</span></span></h2><div class="chart" id="chCash"></div></div>
+    <div class="panel grow"><h2>Income per tick <span class="aside">beamed power, 20-tick window</span></h2><div class="chart" id="chInc"></div></div>
+    <div class="panel grow"><h2>Power price <span class="aside">beamed energy clearing, $/MWh</span></h2><div class="chart" id="chPrice"></div></div>
+  </div>
+  <div class="col">
+    <div class="panel" style="flex: 1.7"><h2>Fleet <span class="aside" id="fleetAside"></span></h2><div style="overflow:hidden; flex: 1; min-height: 0"><table id="fleet"></table></div></div>
+    <div class="panel" style="flex: 1"><h2>Flight log <span class="aside">orbit reached · propellant left · transfer</span></h2><div style="overflow:hidden"><table class="flights" id="flights"></table></div></div>
+  </div>
+  <div class="col">
+    <div class="panel" style="flex: 1.15"><h2>Event feed <span class="aside">newest first</span></h2><div class="feed" id="feed"></div></div>
+    <div class="panel" style="flex: 1"><h2>Agent console <span class="aside" id="logAside"></span></h2><div class="console" id="console"></div></div>
+  </div>
+</main>
+
+<section class="lb" id="lb"></section>
+<div id="err"></div>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function money(v, dp) {
+  if (v == null || isNaN(v)) return "—";
+  const a = Math.abs(v), s = v < 0 ? "-" : "";
+  if (a >= 1e9) return s + "$" + (a / 1e9).toFixed(dp ?? 2) + "B";
+  if (a >= 1e6) return s + "$" + (a / 1e6).toFixed(dp ?? 2) + "M";
+  if (a >= 1e4) return s + "$" + (a / 1e3).toFixed(dp ?? 0) + "k";
+  if (a >= 1e3) return s + "$" + (a / 1e3).toFixed(dp ?? 1) + "k";
+  return s + "$" + a.toFixed(dp ?? 0);
+}
+function full(v) { return v == null ? "—" : "$" + Math.round(v).toLocaleString("en-US"); }
+function dur(sec) {
+  if (sec == null || isNaN(sec)) return "—";
+  sec = Math.max(0, Math.round(sec));
+  const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60);
+  return h ? `${h}h ${String(m).padStart(2, "0")}m` : `${m}m ${String(sec % 60).padStart(2, "0")}s`;
+}
+function compact(v) {
+  const a = Math.abs(v);
+  if (a >= 1e6) return (v / 1e6).toFixed(a >= 1e7 ? 0 : 1) + "M";
+  if (a >= 1e3) return (v / 1e3).toFixed(a >= 1e4 ? 0 : 1) + "k";
+  return (Math.abs(v) < 10 && v !== Math.round(v)) ? v.toFixed(1) : Math.round(v).toString();
+}
+function niceTicks(lo, hi, n) {
+  if (hi === lo) { hi = lo + 1; lo = lo - 1; }
+  const span = hi - lo, raw = span / n, mag = Math.pow(10, Math.floor(Math.log10(raw)));
+  const step = [1, 2, 2.5, 5, 10].map(x => x * mag).find(x => span / x <= n) || 10 * mag;
+  const out = [];
+  for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step) out.push(v);
+  return out;
+}
+
+/* Inline SVG line chart. series: [{pts:[[x,y]...], color, fmt, name}] */
+function chart(el, series, opts) {
+  opts = opts || {};
+  const W = el.clientWidth, H = el.clientHeight;
+  if (W < 50 || H < 40) return;
+  const all = series.flatMap(s => s.pts);
+  if (!all.length) { el.innerHTML = `<svg viewBox="0 0 ${W} ${H}"><text x="${W/2}" y="${H/2}" fill="#4f5d6b" font-size="13" text-anchor="middle">collecting…</text></svg>`; return; }
+  const padL = 52, padR = 86, padT = 8, padB = 22;
+  let x0 = Math.min(...all.map(p => p[0])), x1 = Math.max(...all.map(p => p[0]));
+  if (x1 === x0) { x0 -= 5; x1 += 5; }
+  let y0 = Math.min(...all.map(p => p[1])), y1 = Math.max(...all.map(p => p[1]));
+  if (opts.zero) y0 = Math.min(0, y0);
+  const pad = (y1 - y0) * 0.08 || Math.abs(y1) * 0.05 || 1;
+  y0 -= opts.zero && y0 === 0 ? 0 : pad; y1 += pad;
+  const X = x => padL + (x - x0) / (x1 - x0) * (W - padL - padR);
+  const Y = y => padT + (1 - (y - y0) / (y1 - y0)) * (H - padT - padB);
+  let s = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" font-family="ui-monospace, Menlo, monospace">`;
+  const yt = niceTicks(y0, y1, Math.max(2, Math.min(5, Math.floor((H - 30) / 34))));
+  for (const v of yt) {
+    const y = Y(v);
+    s += `<line x1="${padL}" x2="${W - padR}" y1="${y}" y2="${y}" stroke="#1a2531" stroke-width="1"/>`;
+    s += `<text x="${padL - 6}" y="${y + 4}" fill="#6b7a89" font-size="11" text-anchor="end">${esc((opts.yfmt || compact)(v))}</text>`;
+  }
+  const xt = niceTicks(x0, x1, Math.max(2, Math.floor((W - padL - padR) / 80)));
+  for (const v of xt) {
+    const x = X(v);
+    s += `<line x1="${x}" x2="${x}" y1="${H - padB}" y2="${H - padB + 4}" stroke="#2a3846"/>`;
+    s += `<text x="${x}" y="${H - 6}" fill="#6b7a89" font-size="11" text-anchor="middle">T${Math.round(v)}</text>`;
+  }
+  s += `<line x1="${padL}" x2="${W - padR}" y1="${H - padB}" y2="${H - padB}" stroke="#2a3846"/>`;
+  const labels = [];
+  for (const se of series) {
+    if (!se.pts.length) continue;
+    const d = se.pts.map((p, i) => (i ? "L" : "M") + X(p[0]).toFixed(1) + "," + Y(p[1]).toFixed(1)).join("");
+    if (se.area) {
+      const last = se.pts[se.pts.length - 1], first = se.pts[0];
+      s += `<path d="${d}L${X(last[0]).toFixed(1)},${Y(Math.max(y0, 0))}L${X(first[0]).toFixed(1)},${Y(Math.max(y0, 0))}Z" fill="${se.color}" opacity=".10"/>`;
+    }
+    s += `<path d="${d}" fill="none" stroke="${se.color}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>`;
+    const lp = se.pts[se.pts.length - 1];
+    s += `<circle cx="${X(lp[0])}" cy="${Y(lp[1])}" r="3.5" fill="${se.color}"/>`;
+    labels.push({ y: Y(lp[1]), x: X(lp[0]), text: (se.fmt || compact)(lp[1]), color: se.color });
+  }
+  labels.sort((a, b) => a.y - b.y);
+  for (let i = 1; i < labels.length; i++) if (labels[i].y - labels[i - 1].y < 16) labels[i].y = labels[i - 1].y + 16;
+  for (const l of labels) {
+    const ly = Math.max(12, Math.min(H - padB, l.y));
+    s += `<text x="${W - padR + 8}" y="${ly + 5}" fill="${l.color}" font-size="15" font-weight="700" font-family="-apple-system, Helvetica, sans-serif">${esc(l.text)}</text>`;
+  }
+  s += `</svg>`;
+  el.innerHTML = s;
+}
+
+let last = null;
+function render(st) {
+  last = st;
+  // header
+  $("co").textContent = st.company_id + (st.company_name && st.company_name !== st.team ? " · " + st.company_name : "");
+  $("tick").innerHTML = `T ${st.tick.toLocaleString("en-US")}<span> / ${st.match_ticks.toLocaleString("en-US")}</span>`;
+  $("left").innerHTML = `${dur(st.seconds_left)}<small>left${st.paused ? " · PAUSED" : ""}</small>`;
+  const ag = st.agent || {};
+  if (!ag.available) {
+    $("agentDot").className = "dot warn"; $("agentState").textContent = "agent status unavailable";
+    $("agentSub").textContent = ag.error ? String(ag.error).slice(0, 60) : (ag.stale ? "Azure poll is stale" : "waiting for Azure");
+  } else {
+    const cur = ag.current || {};
+    $("agentDot").className = "dot " + (ag.running ? "ok" : "bad");
+    $("agentState").textContent = ag.running ? "Running" : "Stopped" + (cur.status ? ` (${cur.status})` : "");
+    $("agentSub").textContent = `${cur.name || "—"} · ${ag.running ? "up " : "ran "}${dur(ag.runtime_s)}` +
+      (ag.running_count > 1 ? ` · ${ag.running_count} running` : "");
+  }
+  const wx = st.weather || {};
+  const cl = (wx.clearance || "").toLowerCase();
+  $("wxDot").className = "dot " + (cl === "clear" ? "ok" : cl === "caution" ? "warn" : cl ? "bad" : "");
+  $("wx").textContent = cl ? cl.toUpperCase() : "—";
+  $("wxSub").textContent = wx.wind_ms != null ? `wind shear ${wx.wind_ms.toFixed(1)} m/s` : "—";
+
+  // tiles
+  $("nev").innerHTML = st.nev != null ? `${money(st.nev)}<small>#${st.rank}</small>` : "—";
+  const ns = st.series.nev;
+  let nevNote = "updates every 30 s";
+  if (ns.length > 1) {
+    const back = ns.find(p => p[0] >= ns[ns.length - 1][0] - 100) || ns[0];
+    const d = ns[ns.length - 1][1] - back[1], dt = ns[ns.length - 1][0] - back[0];
+    if (dt > 0) nevNote = `<b class="${d >= 0 ? "up" : "down"}">${d >= 0 ? "+" : ""}${money(d)}</b> over ${dt} ticks`;
+  }
+  $("nevNote").innerHTML = `rank <b>${st.rank ?? "—"}</b> of ${st.lb_size ?? "—"} · ` + nevNote;
+  $("cash").textContent = money(st.cash);
+  const cs = st.series.cash;
+  let cashNote = "—";
+  if (cs.length > 1) {
+    const back = cs.find(p => p[0] >= cs[cs.length - 1][0] - 20) || cs[0];
+    const d = cs[cs.length - 1][1] - back[1], dt = cs[cs.length - 1][0] - back[0];
+    cashNote = `<b class="${d >= 0 ? "up" : "down"}">${d >= 0 ? "+" : ""}${money(d)}</b> over ${dt} ticks`;
+  }
+  if (st.debt) cashNote += ` · debt ${money(st.debt)}`;
+  $("cashNote").innerHTML = cashNote;
+  $("inc").innerHTML = st.income_per_tick != null ? `${full(st.income_per_tick)}<small>/tick</small>` : "—";
+  $("incNote").innerHTML = st.beamed_total != null ? `beamed total <b>${money(st.beamed_total)}</b> · <b>${money(st.income_per_tick * 3600 / st.tick_s)}</b>/hour` : "—";
+  $("sats").innerHTML = `${st.sats_geo}<small>at GEO</small>`;
+  $("satsNote").innerHTML = `<b>${st.sats_leo_return}</b> at leo_return · <b>${st.in_transit ?? 0}</b> in transit`;
+  const pw = st.power;
+  if (pw) {
+    $("price").innerHTML = `$${pw.price.toFixed(0)}<small>/MWh</small>`;
+    $("priceNote").innerHTML = `<b class="${pw.saturation > 1 ? "down" : "up"}">${pw.saturation.toFixed(1)}×</b> over-served: supply ${compact(pw.supply)} vs demand ${compact(pw.demand)} MWh`;
+  }
+  const g = st.gonogo;
+  const tile = $("gngTile");
+  if (g.payback != null) {
+    tile.className = "tile gonogo " + (g.go ? "go" : "hold");
+    $("gng").textContent = g.go ? "GO" : "HOLD";
+    $("gngCmp").innerHTML = `earns <b>${full(g.payback)}</b><br>costs <b>${full(g.cost)}</b>`;
+    $("gngNote").innerHTML = `${full(g.per_sat_income)}/tick per geosat × ${g.ticks_left.toLocaleString("en-US")} ticks ÷ 3`;
+  } else {
+    tile.className = "tile gonogo"; $("gng").textContent = "—"; $("gngCmp").textContent = "needs income and a satellite at GEO";
+  }
+
+  // charts
+  chart($("chCash"), [
+    { pts: st.series.nev, color: "#a78bfa", fmt: v => money(v) },
+    { pts: st.series.cash, color: "#4cc3f0", fmt: v => money(v) },
+  ], { yfmt: v => "$" + compact(v) });
+  chart($("chInc"), [{ pts: st.series.income, color: "#35d07f", fmt: v => full(v), area: true }], { yfmt: v => "$" + compact(v), zero: true });
+  chart($("chPrice"), [{ pts: st.series.price, color: "#f2a93b", fmt: v => "$" + v.toFixed(0) }], { yfmt: v => "$" + compact(v) });
+
+  // fleet
+  const sats = st.fleet.filter(r => r.sat), stages = st.fleet.filter(r => !r.sat);
+  const frow = r => {
+    const h = r.health == null ? null : r.health;
+    const cls = h == null ? "" : h < 0.3 ? "red" : h < 0.6 ? "amber" : "";
+    const orbit = r.in_transit ? `<span class="tag ev">transit</span> ${esc(r.node)}` : esc(r.node);
+    return `<tr><td>${esc(r.label)}</td><td>${orbit}</td>
+      <td><span class="bar ${cls}"><i style="width:${h == null ? 0 : Math.round(h * 100)}%"></i></span>${h == null ? "—" : Math.round(h * 100) + "%"}</td>
+      <td class="num">${r.fuel_t == null ? "—" : r.fuel_t.toFixed(r.fuel_t >= 10 ? 0 : 2) + " t"}</td>
+      <td>${r.fault ? '<span class="tag fail">FAULT</span>' : '<span class="dimc">ok</span>'}</td></tr>`;
+  };
+  // Fit the table to the panel: fold the spent stages that do not fit into one summary row.
+  const fleetBox = $("fleet").parentElement;
+  const rowsFit = Math.max(6, Math.floor((fleetBox.clientHeight - 20) / 23));
+  let shownStages = stages;
+  let folded = [];
+  if (sats.length + stages.length + 3 > rowsFit) {
+    const keep = Math.max(0, rowsFit - sats.length - 4);
+    // keep the least healthy stages visible, fold the rest
+    const byHealth = stages.slice().sort((a, b) => (a.fault === b.fault ? (a.health ?? 1) - (b.health ?? 1) : a.fault ? -1 : 1));
+    shownStages = byHealth.slice(0, keep);
+    folded = byHealth.slice(keep);
+  }
+  const foldRow = folded.length ? `<tr><td colspan="5" class="muted">+ ${folded.length} more, lowest health ${Math.round(Math.min(...folded.map(r => r.health ?? 1)) * 100)}%, ${folded.filter(r => r.fault).length} faulted</td></tr>` : "";
+  $("fleet").innerHTML = `<tr><th>Label</th><th>Orbit</th><th>Health</th><th>Fuel</th><th>Fault</th></tr>` +
+    (sats.length ? `<tr class="grp"><td colspan="5">Satellites · ${sats.length}</td></tr>` + sats.map(frow).join("") : "") +
+    (stages.length ? `<tr class="grp"><td colspan="5">Spent stages and lifters · ${stages.length}</td></tr>` + shownStages.map(frow).join("") + foldRow : "");
+  $("fleetAside").textContent = `${st.fleet.length} assemblies · pulse T${st.pulse_tick ?? "—"}`;
+
+  // flights
+  $("flights").innerHTML = `<tr><th>Tick</th><th>Payload</th><th>Orbit</th><th>Prop left</th><th>Transfer</th></tr>` +
+    (st.flights.length ? st.flights.map(f => {
+      const tr = f.transfers.map(t => {
+        const stc = t.status === "arrived" ? "ok" : t.status === "en route" ? "ev" : "dim";
+        return `${t.label && t.label !== f.payload_name ? esc(t.label) + " " : ""}→ ${esc(t.dst)}<br><span class="tag ${stc}">${t.status === "arrived" ? "ARRIVED" : t.status === "en route" ? "ETA T" + (t.eta ?? "?") : "?"}</span>`;
+      }).join("<br>") || '<span class="dimc">none yet</span>';
+      return `<tr><td class="num dimc">T${f.tick}</td><td>${esc(f.payload_name || f.vehicle || f.flight || "—")}</td>
+        <td class="num">${esc(f.orbit || "—")}</td><td class="num">${f.fuel_rem_t ? f.fuel_rem_t + " t" : "—"}${f.transfers[0] && f.transfers[0].prop_t ? '<br><span class="dimc">cruise ' + f.transfers[0].prop_t + " t</span>" : ""}</td><td>${tr}</td></tr>`;
+    }).join("") : `<tr><td colspan="5" class="dimc">no launches recorded yet</td></tr>`);
+
+  // feed
+  $("feed").innerHTML = st.feed.slice(0, 40).map(e => {
+    let tag;
+    if (e.type === "receipt") tag = e.ok ? '<span class="tag ok">OK</span>' : '<span class="tag fail">FAIL</span>';
+    else if (e.type === "anomaly") tag = `<span class="tag anom">ANOM${e.count > 1 ? " ×" + e.count : ""}</span>`;
+    else if (e.type === "message") tag = '<span class="tag msg">MSG</span>';
+    else tag = `<span class="tag ${e.severity === "warning" || e.severity === "error" ? "anom" : "ev"}">${esc((e.category || e.type || "ev").slice(0, 6).toUpperCase())}</span>`;
+    const since = e.count > 1 ? ` <span class="dimc">(since T${e.first_tick})</span>` : "";
+    return `<div class="row"><div class="tk">T${e.tick ?? "—"}</div><div>${tag}</div><div class="tx">${esc(e.text)}${since}</div></div>`;
+  }).join("") || '<div class="dimc">no events yet</div>';
+
+  // console
+  const lg = st.agent_log || {};
+  if (lg.lines && lg.lines.length) {
+    $("console").innerHTML = lg.lines.map(l => `<div>${esc(l)}</div>`).join("");
+    const age = lg.ts ? Math.round(st.generated_at - lg.ts) : null;
+    $("logAside").innerHTML = `${esc(lg.execution || "")} · ${age != null ? (age > 90 ? '<span class="stale">' + age + " s old</span>" : age + " s ago") : ""}`;
+  } else {
+    $("console").innerHTML = `<div class="unavail">${ag.available ? "waiting for the agent's log stream…" : "agent status unavailable"}</div>`;
+  }
+
+  // leaderboard
+  const lb = st.leaderboard || {};
+  const top = lb.top || [], us = lb.us;
+  const cells = top.map(r => `<div class="c ${r.company_id === st.company_id ? "us" : ""}"><div class="r">#${r.rank}</div><div class="nm">${esc(r.name)}</div><div class="v">${money(r.nev)}</div></div>`);
+  if (us && !top.some(r => r.company_id === st.company_id))
+    cells.push(`<div class="c us"><div class="r">#${us.rank}</div><div class="nm">${esc(us.name || "us")}</div><div class="v">${money(us.nev)}</div></div>`);
+  $("lb").innerHTML = `<div class="h">Leader<br>board</div>` + cells.join("");
+
+  const errs = Object.entries(st.errors || {}).filter(([k]) => k !== "agent_log" || !(lg.lines && lg.lines.length));
+  $("err").textContent = errs.length ? "collector: " + errs.map(([k, v]) => `${k}: ${v}`).join(" | ").slice(0, 300) : "";
+}
+
+async function refresh() {
+  try {
+    const r = await fetch("/api/state", { cache: "no-store" });
+    const st = await r.json();
+    if (st.error) throw new Error(st.error);
+    render(st);
+  } catch (e) {
+    $("err").textContent = "dashboard: " + e.message;
+  }
+}
+refresh();
+setInterval(refresh, 5000);
+window.addEventListener("resize", () => last && render(last));
+</script>
+</body>
+</html>
