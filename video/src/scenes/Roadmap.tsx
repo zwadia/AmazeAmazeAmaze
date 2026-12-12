@@ -15,16 +15,18 @@ export const phaseStart = (i: number) => PHASE0 + i * PHASE_LEN;
 // Diagram geometry (absolute frame coordinates)
 const CX = 440;
 const CY = 610;
-const R_EARTH = 64;
-const R_LEO = 118;
-const R_GEO = 232;
+const R_EARTH = 88;
+const R_LEO = 166;
 const R_MOON_ORBIT = 338;
 const MOON_ANG = (-38 * Math.PI) / 180;
 const MOON_X = CX + R_MOON_ORBIT * Math.cos(MOON_ANG);
 const MOON_Y = CY + R_MOON_ORBIT * Math.sin(MOON_ANG);
 const R_MOON = 30;
+const deg = (d: number) => (d * Math.PI) / 180;
 
 const pt = (r: number, a: number) => [CX + r * Math.cos(a), CY + r * Math.sin(a)] as const;
+const quad = (t: number, a: readonly number[], c: readonly number[], b: readonly number[]) =>
+  [0, 1].map((k) => (1 - t) ** 2 * a[k] + 2 * (1 - t) * t * c[k] + t ** 2 * b[k]);
 
 const Diagram: React.FC = () => {
   const f = useCurrentFrame();
@@ -33,50 +35,37 @@ const Diagram: React.FC = () => {
   const p = [0, 1, 2, 3].map((i) => prog(f, phaseStart(i), 40));
   const active = Math.max(0, Math.min(3, Math.floor((f - PHASE0) / PHASE_LEN)));
   const dimIf = (i: number) => (f >= phaseStart(i) && active !== i ? 0.6 : 1);
+  const draw = (i: number, delay: number, dur: number) => 1 - prog(f, phaseStart(i) + delay, dur);
 
-  // Phase 1: ascent arc from the spaceport to low orbit
-  const padA = (-120 * Math.PI) / 180;
-  const insA = (-80 * Math.PI) / 180;
-  const [padX, padY] = pt(R_EARTH, padA);
-  const [insX, insY] = pt(R_LEO, insA);
-  // Control point behind the insertion point along the orbit tangent: a gravity-turn shape.
-  const c1x = insX - 70 * -Math.sin(insA);
-  const c1y = insY - 70 * Math.cos(insA);
-  const ascentLen = 170;
-  const leoDotA = insA + Math.max(0, f - phaseStart(0) - 30) / 55;
+  // Spaceport (Cornwall) marker: launch and landing site
+  const pad = pt(R_EARTH, deg(-120));
+
+  // Phase 1: ascent arc from the spaceport into low orbit (gravity-turn shape)
+  const insA = deg(-80);
+  const ins = pt(R_LEO, insA);
+  const c1 = [ins[0] - 80 * -Math.sin(insA), ins[1] - 80 * Math.cos(insA)];
+  const leoDotA = insA + Math.max(0, f - phaseStart(0) - 30) / 60;
   const [leoX, leoY] = pt(R_LEO, leoDotA);
 
-  // Phase 2: four power satellites in GEO beaming to Earth
-  const geoRot = (f - phaseStart(1)) / 400;
-  const geoSats = [0, 1, 2, 3].map((k) => pt(R_GEO, geoRot + (k * Math.PI) / 2 + 0.6));
-  const pulse = 0.55 + 0.45 * Math.sin(f / 7);
+  // Phase 2: reentry arc from the low-orbit ring down to the spaceport
+  const reS = pt(R_LEO, deg(160));
+  const reC = pt(R_LEO * 0.92, deg(205));
+  const capT = Math.max(0, ((f - phaseStart(1) - 36) % 80) / 80);
+  const [capX, capY] = quad(capT, reS, reC, pad);
+  const capOn = f > phaseStart(1) + 36;
+  const landPulse = capOn ? Math.max(0, 1 - Math.abs(capT - 0.98) * 6) : 0;
 
-  // Phase 3: factory on low orbit with a return arc to Earth
-  const facA = (2 * Math.PI) / 180 + (f - phaseStart(2)) / 600;
+  // Phase 3: factory marker riding the low-orbit ring
+  const facA = deg(10) + Math.max(0, f - phaseStart(2)) / 600;
   const [facX, facY] = pt(R_LEO, facA);
-  const [retX, retY] = pt(R_EARTH, facA + 0.55);
-  const [rcx, rcy] = pt(R_LEO * 0.95, facA + 0.45);
-  const capT = ((f - phaseStart(2) - 30) % 70) / 70;
-  const capX = (1 - capT) ** 2 * facX + 2 * (1 - capT) * capT * rcx + capT ** 2 * retX;
-  const capY = (1 - capT) ** 2 * facY + 2 * (1 - capT) * capT * rcy + capT ** 2 * retY;
 
-  // Phase 4: transfer to the Moon
-  const [tStartX, tStartY] = pt(R_LEO, (150 * Math.PI) / 180);
-  const tcx = CX - 120;
-  const tcy = CY - 420;
-  const transferLen = 640;
+  // Phase 4: transfer from low orbit to the Moon
+  const tS = pt(R_LEO, deg(-15));
+  const tC = [CX + 268, CY - 70];
+  const tE = [MOON_X - R_MOON * 0.72, MOON_Y + R_MOON * 0.72];
 
-  const ringLabel = (txt: string, x: number, y: number, op: number, color: string) => (
-    <text
-      x={x}
-      y={y}
-      fill={color}
-      opacity={op}
-      fontFamily={FONT}
-      fontSize={34}
-      fontWeight={600}
-      textAnchor="middle"
-    >
+  const label = (txt: string, x: number, y: number, color: string) => (
+    <text x={x} y={y} fill={color} opacity={0.92} fontFamily={FONT} fontSize={34} fontWeight={600} textAnchor="middle">
       {txt}
     </text>
   );
@@ -86,25 +75,14 @@ const Diagram: React.FC = () => {
       <g opacity={base}>
         {/* Moon orbit */}
         <circle cx={CX} cy={CY} r={R_MOON_ORBIT} fill="none" stroke={C.faint} strokeWidth={1.5} strokeDasharray="3 9" />
-        {/* GEO ring */}
-        <circle
-          cx={CX}
-          cy={CY}
-          r={R_GEO}
-          fill="none"
-          stroke={p[1] > 0 ? C.accent : C.faint}
-          strokeOpacity={p[1] > 0 ? 0.3 + 0.6 * p[1] * dimIf(1) : 1}
-          strokeWidth={p[1] > 0 ? 3 : 1.5}
-          strokeDasharray="10 8"
-        />
-        {/* LEO ring */}
+        {/* Low-orbit ring */}
         <circle
           cx={CX}
           cy={CY}
           r={R_LEO}
           fill="none"
           stroke={p[0] > 0 ? C.accent : C.faint}
-          strokeOpacity={p[0] > 0 ? 0.3 + 0.7 * p[0] * dimIf(0) : 1}
+          strokeOpacity={p[0] > 0 ? 0.3 + 0.7 * p[0] * Math.max(dimIf(0), p[2] * dimIf(2)) : 1}
           strokeWidth={p[0] > 0 ? 3.5 : 1.5}
         />
         <EarthSvg cx={CX} cy={CY} r={R_EARTH} id="dia" />
@@ -123,72 +101,70 @@ const Diagram: React.FC = () => {
           strokeDasharray="8 6"
           opacity={p[3] * dimIf(3)}
         />
-        {ringLabel(L.moon, MOON_X, MOON_Y + R_MOON + 50, 0.9, p[3] > 0 ? C.accent : C.muted)}
-        {ringLabel(L.geo, CX, CY + R_GEO + 46, 0.9, p[1] > 0 ? C.accent : C.muted)}
-        {ringLabel(L.low, CX, CY + R_LEO + 44, 0.9, p[0] > 0 ? C.accent : C.muted)}
+        {label(L.moon, MOON_X, MOON_Y - R_MOON - 24, p[3] > 0 ? C.accent : C.muted)}
+        {label(L.low, CX, CY + R_LEO + 46, p[0] > 0 ? C.accent : C.muted)}
       </g>
 
-      {/* Phase 1 */}
+      {/* Phase 1: ascent */}
       <g opacity={p[0] > 0 ? dimIf(0) : 0}>
         <path
-          d={`M ${padX} ${padY} Q ${c1x} ${c1y} ${insX} ${insY}`}
+          d={`M ${pad[0]} ${pad[1]} Q ${c1[0]} ${c1[1]} ${ins[0]} ${ins[1]}`}
+          pathLength={1}
           fill="none"
           stroke={C.accent}
           strokeWidth={3.5}
           strokeLinecap="round"
-          strokeDasharray={ascentLen}
-          strokeDashoffset={ascentLen * (1 - prog(f, phaseStart(0) + 4, 30))}
+          strokeDasharray="1 1"
+          strokeDashoffset={draw(0, 4, 30)}
         />
-        <circle cx={padX} cy={padY} r={7} fill={C.accent} opacity={p[0]} />
         <circle cx={leoX} cy={leoY} r={14} fill={C.accent} opacity={0.2 * prog(f, phaseStart(0) + 30, 10)} />
         <circle cx={leoX} cy={leoY} r={7} fill={C.accent} opacity={prog(f, phaseStart(0) + 30, 10)} />
       </g>
+      <circle cx={pad[0]} cy={pad[1]} r={7} fill={C.accent} opacity={p[0]} />
 
-      {/* Phase 2 */}
+      {/* Phase 2: reentry and landing at the spaceport */}
       <g opacity={p[1] * dimIf(1)}>
-        {geoSats.map(([sx, sy], k) => {
-          const ex = CX + (sx - CX) * (R_EARTH / R_GEO) * 1.05;
-          const ey = CY + (sy - CY) * (R_EARTH / R_GEO) * 1.05;
-          return (
-            <g key={k}>
-              <line x1={sx} y1={sy} x2={ex} y2={ey} stroke={C.accent} strokeWidth={6} strokeOpacity={0.12 + 0.18 * pulse} strokeLinecap="round" />
-              <line x1={sx} y1={sy} x2={ex} y2={ey} stroke={C.accent} strokeWidth={1.5} strokeOpacity={0.5 + 0.4 * pulse} strokeDasharray="4 6" />
-              <rect x={sx - 14} y={sy - 4} width={28} height={8} rx={2} fill={C.accent} />
-              <rect x={sx - 5} y={sy - 7} width={10} height={14} rx={2} fill={C.text} />
-            </g>
-          );
-        })}
-      </g>
-
-      {/* Phase 3 */}
-      <g opacity={p[2] * dimIf(2)}>
         <path
-          d={`M ${facX} ${facY} Q ${rcx} ${rcy} ${retX} ${retY}`}
+          d={`M ${reS[0]} ${reS[1]} Q ${reC[0]} ${reC[1]} ${pad[0]} ${pad[1]}`}
+          pathLength={1}
           fill="none"
           stroke={C.accent}
-          strokeWidth={2}
-          strokeDasharray="4 6"
-          strokeOpacity={0.8}
+          strokeWidth={3.5}
+          strokeLinecap="round"
+          strokeDasharray="1 1"
+          strokeDashoffset={draw(1, 4, 32)}
         />
-        <circle cx={capX} cy={capY} r={5} fill={C.text} opacity={f > phaseStart(2) + 30 ? 1 : 0} />
+        <circle cx={pad[0]} cy={pad[1]} r={12 + 14 * landPulse} fill="none" stroke={C.accent} strokeWidth={2.5} opacity={0.35 + 0.5 * landPulse} />
+        {capOn && (
+          <>
+            <circle cx={capX} cy={capY} r={11} fill={C.accent} opacity={0.25} />
+            <circle cx={capX} cy={capY} r={6} fill={C.text} />
+          </>
+        )}
+      </g>
+
+      {/* Phase 3: factory on the low-orbit ring */}
+      <g opacity={p[2] * dimIf(2)}>
+        <circle cx={facX} cy={facY} r={30} fill={C.accent} opacity={0.14} />
         <g transform={`translate(${facX} ${facY}) rotate(${(facA * 180) / Math.PI + 90})`}>
-          <rect x={-30} y={-5} width={60} height={10} rx={2} fill={C.accent} opacity={0.85} />
-          <rect x={-11} y={-11} width={22} height={22} rx={4} fill={C.text} />
+          <rect x={-32} y={-5} width={64} height={10} rx={2} fill={C.accent} opacity={0.9} />
+          <rect x={-12} y={-12} width={24} height={24} rx={4} fill={C.text} />
         </g>
       </g>
 
-      {/* Phase 4 */}
+      {/* Phase 4: transfer to the Moon */}
       <g opacity={p[3] * dimIf(3)}>
         <path
-          d={`M ${tStartX} ${tStartY} Q ${tcx} ${tcy} ${MOON_X - R_MOON - 4} ${MOON_Y}`}
+          d={`M ${tS[0]} ${tS[1]} Q ${tC[0]} ${tC[1]} ${tE[0]} ${tE[1]}`}
+          pathLength={1}
           fill="none"
           stroke={C.accent}
           strokeWidth={3}
           strokeLinecap="round"
-          strokeDasharray={transferLen}
-          strokeDashoffset={transferLen * (1 - prog(f, phaseStart(3) + 4, 50))}
+          strokeDasharray="1 1"
+          strokeDashoffset={draw(3, 4, 40)}
         />
-        <rect x={MOON_X - 6} y={MOON_Y - R_MOON - 14} width={12} height={12} rx={2} fill={C.accent} opacity={prog(f, phaseStart(3) + 50, 12)} />
+        <rect x={tE[0] - 7} y={tE[1] - 7} width={14} height={14} rx={2} fill={C.accent} opacity={prog(f, phaseStart(3) + 40, 12)} />
       </g>
     </svg>
   );

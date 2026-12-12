@@ -17,8 +17,8 @@ const shots = [
   ['02-arena', starts.arena + d('arena') - 0.8],
   ['03-built-items', starts.built + 4.0],
   ['04-built-panel', starts.built + d('built') - 0.8],
-  ['05-roadmap-power', starts.roadmap + 8.5],
-  ['06-roadmap-moon', starts.roadmap + d('roadmap') - 1.0],
+  ['05-roadmap-reentry', starts.roadmap + 8.5],
+  ['06-roadmap-scale', starts.roadmap + d('roadmap') - 1.0],
   ['07-team', starts.team + d('team') - 2.0],
   ['08-close', starts.close + d('close') * 0.62],
 ];

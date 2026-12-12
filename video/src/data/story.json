@@ -10,7 +10,7 @@
     "heading": "One shared physics simulation",
     "stats": [
       {
-        "value": 69,
+        "value": 77,
         "prefix": "",
         "label": "companies"
       },
@@ -30,14 +30,14 @@
       {
         "name": "Orbital compute",
         "from": 433,
-        "to": 165,
-        "text": "$433 → $165 in 54 minutes"
+        "to": 138,
+        "text": "$433 → $138 in 69 minutes"
       },
       {
         "name": "Beamed power",
         "from": 462,
-        "to": 346,
-        "text": "$462 → $346"
+        "to": 303,
+        "text": "$462 → $303"
       }
     ],
     "debris": "Debris decides what survives: 100% collision risk in equatorial low orbit, 3% in geostationary"
@@ -77,7 +77,6 @@
     "plannedTag": "PLANNED",
     "diagramLabels": {
       "low": "Low orbit",
-      "geo": "Geostationary",
       "moon": "Moon"
     },
     "phases": [
@@ -87,19 +86,19 @@
         "text": "Launched from Spaceport Cornwall on our own guidance"
       },
       {
-        "title": "Power utility",
+        "title": "Come back down",
         "done": false,
-        "text": "Solar power transmitters, scaled in geostationary orbit: full-strength beaming, 3% collision risk"
+        "text": "A reentry capsule and a landing at Cornwall. The unserved markets all pay on landing."
       },
       {
         "title": "Zero-g factory",
         "done": false,
-        "text": "13.5 t of inputs become 4.9 t of biopharma, about $1.1M landed per cycle. Nobody has sold a tonne yet."
+        "text": "13.5 t of inputs become 4.9 t of biopharma, about $1.1M landed per cycle."
       },
       {
-        "title": "The Moon",
+        "title": "Scale the loop",
         "done": false,
-        "text": "Ice to propellant, regolith to silicon and metals. Local builds cost no cash."
+        "text": "A heavier launcher, a quieter orbit, then the Moon for local inputs."
       }
     ]
   },
@@ -109,7 +108,7 @@
   },
   "close": {
     "durationSec": 4,
-    "line": "Launch only what pays back, into the cleanest orbit we can reach.",
+    "line": "Going up is crowded. Coming down is empty.",
     "url": "github.com/zwadia/AmazeAmazeAmaze",
     "name": "AmazeAmazeAmaze"
   }
