@@ -1,0 +1,116 @@
+{
+  "title": {
+    "durationSec": 4,
+    "name": "AmazeAmazeAmaze",
+    "tagline": "An autonomous space company, built in a day",
+    "small": "Systems of Intelligence hackathon · Space Race simulation · 12 December 2026"
+  },
+  "arena": {
+    "durationSec": 7,
+    "heading": "One shared physics simulation",
+    "stats": [
+      {
+        "value": 69,
+        "prefix": "",
+        "label": "companies"
+      },
+      {
+        "value": 4000000,
+        "prefix": "$",
+        "label": "each"
+      },
+      {
+        "value": 10,
+        "prefix": "",
+        "label": "simulated years in 7 hours"
+      }
+    ],
+    "marketsHeading": "Markets flip in minutes",
+    "markets": [
+      {
+        "name": "Orbital compute",
+        "from": 433,
+        "to": 165,
+        "text": "$433 → $165 in 54 minutes"
+      },
+      {
+        "name": "Beamed power",
+        "from": 462,
+        "to": 346,
+        "text": "$462 → $346"
+      }
+    ],
+    "debris": "Debris decides what survives: 100% collision risk in equatorial low orbit, 3% in geostationary"
+  },
+  "built": {
+    "durationSec": 11,
+    "heading": "Built today",
+    "items": [
+      "Stream recorder and command sender",
+      "Ascent guidance that reached orbit",
+      "Two independent 0.5 s RK4 flight twins",
+      "Flight-computer linter for the onboard Python subset",
+      "Live strategy playbook from leaderboard and market reads",
+      "Azure resource group ready for the long-running agent"
+    ],
+    "stamp": {
+      "line1": "IN ORBIT",
+      "line2": "leo_return · 51.6°",
+      "nearItem": 1
+    },
+    "panel": [
+      {
+        "figure": "0.35%",
+        "caption": "Local twin vs server: altitude and speed within 0.35% at staging"
+      },
+      {
+        "figure": "100 / 100",
+        "caption": "100 of 100 simulated ascents reach orbit",
+        "dots": 100
+      }
+    ]
+  },
+  "roadmap": {
+    "durationSec": 21,
+    "heading": "The plan, in four phases",
+    "doneTag": "DONE",
+    "plannedTag": "PLANNED",
+    "diagramLabels": {
+      "low": "Low orbit",
+      "geo": "Geostationary",
+      "moon": "Moon"
+    },
+    "phases": [
+      {
+        "title": "Orbit",
+        "done": true,
+        "text": "Launched from Spaceport Cornwall on our own guidance"
+      },
+      {
+        "title": "Power utility",
+        "done": false,
+        "text": "Solar power transmitters, scaled in geostationary orbit: full-strength beaming, 3% collision risk"
+      },
+      {
+        "title": "Zero-g factory",
+        "done": false,
+        "text": "13.5 t of inputs become 4.9 t of biopharma, about $1.1M landed per cycle. Nobody has sold a tonne yet."
+      },
+      {
+        "title": "The Moon",
+        "done": false,
+        "text": "Ice to propellant, regolith to silicon and metals. Local builds cost no cash."
+      }
+    ]
+  },
+  "team": {
+    "durationSec": 10,
+    "heading": "The team"
+  },
+  "close": {
+    "durationSec": 4,
+    "line": "Launch only what pays back, into the cleanest orbit we can reach.",
+    "url": "github.com/zwadia/AmazeAmazeAmaze",
+    "name": "AmazeAmazeAmaze"
+  }
+}
