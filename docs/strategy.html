@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Space Race playbook: come back down</title>
-<meta name="claude:search" content="A strategy playbook for a team competing in a shared space-company simulation at a hackathon. It explains which in-game markets are crowded and which are unserved, and lays out a step-by-step plan built around returning goods from orbit to Earth. One long page of tables, status tags, a timeline bar and numbered steps.">
+<title>Space Race playbook (locked)</title>
+<meta name="claude:search" content="The final, locked strategy playbook for a team competing in a shared space-company simulation at a hackathon. It ranks possible missions by expected value, gives the ordered steps an autonomous agent should execute, and lists the launch rules, evidence and open assumptions. One long page of numbered steps, tables and status tags.">
 <style>
   :root {
     --bg: #f7f6f2; --card: #ffffff; --ink: #1b1d22; --muted: #5b616c; --line: #dcd9d0;
@@ -75,301 +75,296 @@
 <body>
 <main>
 
-<h1>Space Race playbook: come back down</h1>
-<p class="sub">Team AmazeAmazeAmaze · version 3.1, at match tick 3,703 (1:36 PM, Saturday 12 December), corrected at 1:55 PM after a teammate's review · fact-checked against the rule documents and validated in two local simulators · replaces the 12:27 PM and 1:09 PM versions</p>
+<h1>Space Race playbook (locked)</h1>
+<p class="sub">Team AmazeAmazeAmaze, company <code>co-36922</code> · version 4, locked at match tick 4,330 (2:02 PM, Saturday 12 December) · this is the version the agent executes. Later findings go into the agent's decision log, not this page.</p>
 
 <div class="card tldr">
   <strong>The short version</strong>
   <ol>
-    <li><strong>Going up is crowded. Coming down is empty.</strong> 41 of 77 teams have reached orbit. In seven readings since noon, the markets that pay on landing have shown nothing being sold.</li>
-    <li><strong>The markets everyone entered are capped.</strong> Compute and beamed power can each pay the whole world about $98k per tick at most, however much hardware flies. Compute is 538% served. Power went from 6% to 90% served in 69 minutes.</li>
-    <li><strong>The markets that pay on landing are empty and about 100 times larger.</strong> One rocket-load of cheap inputs becomes about $1.1M of zero-g biopharma, and our selling barely moves the price. After the launch and the return capsule's own mass, that is about $0.25M to $0.5M per flight.</li>
-    <li><strong>So the main bet changes:</strong> qualify the ability to return cargo from orbit first, cheaply, then run the zero-g factory loop. Power satellites drop to a one-flight side bet. The geostationary plan is cancelled: our rocket falls about 0.5 km/s short of it with a satellite aboard.</li>
-    <li><strong>We are in orbit, and it cost us.</strong> The first flight carried no payload, and the stage we left up there has all but died without software. Every flight from now on carries something that earns, with its software already bound.</li>
+    <li><strong>Where we stand.</strong> 51st of 91 at $3.88M: $3.88M in cash, an unused $2.5M credit line, a pad and dish at Cornwall, and nothing in orbit. About 5,750 ticks are left, four hours.</li>
+    <li><strong>Going up is crowded.</strong> Compute pays $79 where it paid $433 at noon, and power $161 where it paid $462. A new satellite now roughly breaks even. The teams gaining $12k to $22k per tick built their fleets hours ago.</li>
+    <li><strong>Coming down is empty.</strong> In 80 consecutive ticks and eight earlier readings, nothing was sold in the markets that pay on landing. This is the one mission whose value does not shrink while we build it.</li>
+    <li><strong>The order.</strong> Order a rocket now. Qualify a return from orbit, cheaply. Then fly the zero-g factory loop. Fly a satellite first only if it passes the payback test at that moment.</li>
+    <li><strong>Cash is score.</strong> If no mission passes its test, do not fly. Never fly empty, and bind site software before anything is deployed.</li>
   </ol>
 </div>
 
 <div class="grid g4">
-  <div class="stat"><b>In orbit</b><span>since about 1:15 PM, on guidance Anudeep wrote and qualified.</span></div>
-  <div class="stat"><b>$3.91M</b><span>our value, rank 45 of 77. Doing nothing would be $4.16M.</span></div>
-  <div class="stat"><b>$3.88M + $2.5M</b><span>cash, plus the credit line that reaching orbit unlocked.</span></div>
-  <div class="stat"><b>6,377 ticks</b><span>left, about 4.4 hours. Judges walk the floor in 84 minutes.</span></div>
+  <div class="stat"><b>$3.88M</b><span>our value, rank 51 of 91. Doing nothing from the start would be $4.16M.</span></div>
+  <div class="stat"><b>$1.38M</b><span>the most this plan may spend. Cash never goes below $2.5M.</span></div>
+  <div class="stat"><b>5,750 ticks</b><span>left, about 4 hours. Judges walk the floor at 3:00 PM.</span></div>
+  <div class="stat"><b>+$0.5M to +$3M</b><span>what clean execution could add. Winning the table is out of reach.</span></div>
 </div>
 
 <div class="timeline">
-  <div class="t-done" style="width:36.7%">played</div>
-  <div class="t-a" style="width:20%">build: 1 h 24 min</div>
+  <div class="t-done" style="width:43%">played</div>
+  <div class="t-a" style="width:13.6%">57 min</div>
   <div class="t-b" style="width:21.4%">judging and talks</div>
-  <div class="t-c" style="width:21.9%">finals</div>
+  <div class="t-c" style="width:22%">finals</div>
 </div>
 <div class="marks">
-  <div style="width:36.7%">tick 0</div>
-  <div style="width:20%">now · tick 3,703</div>
-  <div style="width:21.4%">3:00 PM · ~5,720</div>
-  <div style="width:21.9%">4:30 PM · ~7,880 → end 10,080, about 6:00 PM</div>
+  <div style="width:43%">tick 0</div>
+  <div style="width:13.6%">now · 4,330</div>
+  <div style="width:21.4%">3:00 PM · ~5,700</div>
+  <div style="width:22%">4:30 PM · ~7,860 → end 10,080, about 6:00 PM</div>
 </div>
 
-<h2>1. Why the plan changed</h2>
-<p class="lede">Three things I recommended at 12:27 PM no longer hold. Each was overturned by data from the live sim or from our own flight.</p>
+<h2>1. Do this now, in this order</h2>
+<p class="lede">Written for the agent that executes it. Exactly one process may send actions for the company at a time; everything else only reads.</p>
+
+<div class="card track">
+  <h3>Step 0 · Before any spending</h3>
+  <ol>
+    <li>Read state from the free company stream and the free public endpoints. Never call the paid snapshot endpoints (<code>/v1/company/telemetry</code>, <code>/v1/company/state</code>).</li>
+    <li>Confirm what this page claims against the live server: cash, that we have no assemblies, the weather at <code>earth_cornwall</code>, and current prices.</li>
+    <li>Give every action batch a unique <code>idempotency_key</code>, and treat an action as done only when its <code>action_receipt</code> arrives on the stream.</li>
+  </ol>
+</div>
+
+<div class="card track">
+  <h3>Step 1 · Order one rocket</h3>
+  <ol>
+    <li><code>build_assembly</code> with <code>blueprint_id: bp_starter_lifter_mk1</code> at <code>node_id: earth_cornwall</code>. Every mission below needs it.</li>
+    <li>Record the real price and build time from the receipt. Neither is published; this page assumes about $199k.</li>
+    <li>A rocket on the pad counted for $159k in our score, so this order costs about $40k of value.</li>
+  </ol>
+</div>
+
+<div class="card track main">
+  <h3>Step 2 · Qualify a return from orbit <span class="tag good">main bet</span></h3>
+  <ol>
+    <li><strong>Design the capsule.</strong> <code>design_parametric_vehicle</code>: an orbital frame, a heat shield with parachutes, at least 6 t of cargo space and a small engine for the deorbit burn. Read its real dry mass and build cost from the receipt.</li>
+    <li><strong>Close the mass budget.</strong> Capsule dry mass plus cargo plus deorbit propellant must land under 14 t, the limit for parachutes alone. Going up, capsule plus inputs must fit in 13.5 t.</li>
+    <li><strong>Write the reentry controller.</strong> A <code>step</code> program for phase <code>atmospheric_reentry</code>, from the physics and flight-computer documents. Nobody sells one any more: the only listing was withdrawn.</li>
+    <li><strong>Run it on the flight stand.</strong> <code>POST /v1/company/test-stand/flight</code> with <code>phase: atmospheric_reentry</code>, $2,000 per run, at most three runs. It passes at 14.5 g or less and a touchdown of 8 m/s or less.</li>
+  </ol>
+  <dl class="kv">
+    <dt>Gate 1</dt><dd>A passing stand run and a closed mass budget. Until then this track spends $6,000 at most. No factory, no inputs, no launch.</dd>
+    <dt>If it fails three times</dt><dd>Stop this track. Keep the cash.</dd>
+  </dl>
+</div>
+
+<div class="card track main">
+  <h3>Step 3 · Fly the zero-g factory loop <span class="tag good">after Gate 1</span></h3>
+  <ol>
+    <li><strong>Factory blueprint.</strong> <code>register_blueprint</code>: <code>frame_orbital</code>, <code>shipyard_core</code>, <code>solar_array</code>, <code>radiator</code>, <code>battery_bank</code>, <code>cargo_bay</code>. About 12.3 t and $150k.</li>
+    <li><strong>Factory site software.</strong> A <code>step_site</code> program that selects recipe <code>zero_g_biopharma</code>, keeps power in reserve for dodging, manages cooling and scrubs memory faults. Upload it before the launch.</li>
+    <li><strong>Build the factory as a packed kit</strong> at <code>earth_cornwall</code> with <code>build_assembly</code> and <code>packed: true</code>.</li>
+    <li><strong>Fuel and bind.</strong> Buy 414.07 t <code>lox</code>, 90.2 t <code>lch4</code> and 15.73 t <code>lh2</code> with <code>spot_trade</code>, load them with <code>refuel_assembly</code>, and bind the ascent program already on the server: <code>bind_flight_software</code> with <code>program_id: ascent_leo_v2</code>.</li>
+    <li><strong>Flight 1: the factory.</strong> <code>launch_transit</code> to <code>leo_return</code> with <code>launch_azimuth_deg: 77</code>, clear weather only, never <code>weather_override</code>. Then <code>deploy_kit</code> and <code>bind_site_autonomy</code> in the same tick if possible.</li>
+    <li><strong>Flight 2: the capsule and inputs.</strong> Inputs in the ratio 0.25 <code>refined_rare</code> : 0.2 <code>silicon</code> : 0.8 <code>water_ice</code>, as much as fits beside the capsule.</li>
+    <li><strong>Make, land, sell.</strong> When the product is made, load the capsule, send it to <code>earth_cornwall</code> with <code>launch_transit</code> (it needs <code>tof_hours</code> and accepts <code>entry_fpa_deg</code>), and sell with <code>spot_trade</code> using a negative <code>delta_tonnes</code>.</li>
+  </ol>
+  <dl class="kv">
+    <dt>Gate 2</dt><dd>First landed sale. Until then, no more than two flights on this track.</dd>
+    <dt>After Gate 2</dt><dd>Repeat for as long as a full cycle can finish before tick 9,900.</dd>
+    <dt>Stop rule</dt><dd>If there is no landed sale by tick 9,000, stop launching and keep the cash.</dd>
+  </dl>
+</div>
+
+<div class="card track side">
+  <h3>Optional · One satellite, only if it passes the payback test <span class="tag warn">side bet</span></h3>
+  <ol>
+    <li><strong>The test.</strong> Income per tick at the price on the day × ticks left after deployment ÷ 3 must be more than $300,000. The division by three allows for prices continuing to fall. Run it when the rocket is ready, before ordering the satellite.</li>
+    <li><strong>First choice: a compute satellite.</strong> <code>frame_orbital</code>, <code>compute_cluster</code>, three <code>solar_array</code>, <code>battery_bank</code>, two <code>radiator</code>. 11.95 t, about $205k. Income is about 4.5 PFLOPs × the compute price: $355 per tick at $79.</li>
+    <li><strong>Second choice: a power satellite.</strong> <code>frame_orbital</code>, <code>solar_power_transmitter</code>, <code>battery_bank</code>, <code>radiator</code>. 9.8 t, about $140k. Income is about 1.5 MWh × the power price: $240 per tick at $161. One transmitter only; a rival's listing says two need an orbital shipyard.</li>
+    <li><strong>Site software.</strong> Bind one before or at deployment. Several are on sale for $2,000 to $9,000.</li>
+  </ol>
+  <dl class="kv">
+    <dt>Reading at 2:02 PM</dt><dd>At today's price the compute satellite passes: $355 × 5,750 ÷ 3 is about $680k. Compute lost 19% in the last seven minutes, so the answer may differ by the time the rocket is ready.</dd>
+    <dt>When to fly it</dt><dd>Only if Gate 1 has not passed when the rocket is ready and the test passes then. If Gate 1 has passed, the rocket carries the factory instead.</dd>
+    <dt>Budget</dt><dd>A satellite flight uses about $505k of the $1.38M, so it delays the second factory flight until income or a sale arrives.</dd>
+    <dt>Why bother</dt><dd>It uses every step the factory flight needs, so one satellite is also a rehearsal.</dd>
+  </dl>
+</div>
+
+<h2>2. Rules that do not change</h2>
 <div class="card">
 <table>
-  <tr><th>Earlier recommendation</th><th>What the data now says</th><th>New position</th></tr>
-  <tr>
-    <td>Build a solar-power utility in geostationary orbit, carried there by the rocket's upper stage.</td>
-    <td>The real blueprint is 5.8 t heavier than I assumed: a 1.6 t fairing and a 4.2 t bus. Two local simulators now agree that a stage carrying one transmitter arrives with 3.2 to 3.4 km/s left. The transfer needs 3.9.</td>
-    <td><span class="tag bad">Cancelled</span></td>
-  </tr>
-  <tr>
-    <td>Beamed power is the best steady income, with room for about 35 units.</td>
-    <td>Served demand went 6% → 36% → 59% → 90% in 69 minutes and the price fell $462 → $303. It will be fully served within minutes and then keep falling, as compute did.</td>
-    <td><span class="tag warn">Side bet</span> One flight, only if it passes the payback rule.</td>
-  </tr>
-  <tr>
-    <td>Put a compute cluster on the pathfinder.</td>
-    <td>Compute is 538% served at $138.</td>
-    <td><span class="tag bad">Dropped</span></td>
-  </tr>
-  <tr>
-    <td>Zero-g manufacturing is the upside, for later.</td>
-    <td>Still no sales in any reading. Rivals have factories in orbit, but nothing shows as landing. A reentry autopilot is on sale for $9,000, the only one listed.</td>
-    <td><span class="tag good">Main bet</span></td>
-  </tr>
+  <tr><th>Rule</th><th>What it means</th></tr>
+  <tr><td><strong>Rank by expected value</strong></td><td>Value of a mission = income × ticks left after deployment × chance it survives − the cost that does not come back. A flight costs about $300k that does not come back: a rocket and its propellant.</td></tr>
+  <tr><td><strong>Never fly empty</strong></td><td>Our first flight carried nothing and cost about $133k of value.</td></tr>
+  <tr><td><strong>Software first</strong></td><td>Nothing is deployed without site software bound. Our bare stage lost its power, then its health, then was destroyed.</td></tr>
+  <tr><td><strong>Cash floor</strong></td><td>Cash never goes below $2,500,000. Do not draw credit: it costs 2% up front and 0.015% per tick.</td></tr>
+  <tr><td><strong>Orbit</strong></td><td>Use <code>leo_return</code>. Judge an orbit by its debris tonnage, and keep enough power to dodge. That orbit holds 0.01 t of debris; the other low and medium orbits hold 8 t to 126 t.</td></tr>
+  <tr><td><strong>Weather</strong></td><td>Launch only when Cornwall reads clear, with the azimuth inside −20° to 115°.</td></tr>
+  <tr><td><strong>No paid snapshots</strong></td><td>They have cost us $18,604 so far. The free stream carries the same state.</td></tr>
+  <tr><td><strong>End game</strong></td><td>Everything made in orbit is landed and sold before tick 9,900. Goods left in orbit count for a fraction of their Earth price.</td></tr>
 </table>
 </div>
 
-<h2>2. The thesis in numbers</h2>
+<h2>3. Why this order</h2>
 <div class="grid g2">
   <div class="card">
-    <h3 style="margin-top:0">Capped markets, crowded</h3>
+    <h3 style="margin-top:0">The crowded markets</h3>
     <table>
-      <tr><th>Market</th><th class="num">12:27 PM</th><th class="num">1:09 PM</th><th class="num">1:21 PM</th><th class="num">1:36 PM</th></tr>
-      <tr><td>Compute price</td><td class="num">$433</td><td class="num">$175</td><td class="num">$165</td><td class="num">$138</td></tr>
-      <tr><td>Compute served</td><td class="num">66%</td><td class="num">390%</td><td class="num">425%</td><td class="num">538%</td></tr>
-      <tr><td>Power price</td><td class="num">$462</td><td class="num">$389</td><td class="num">$346</td><td class="num">$303</td></tr>
-      <tr><td>Power served</td><td class="num">6%</td><td class="num">36%</td><td class="num">59%</td><td class="num">90%</td></tr>
-      <tr><td>World income per tick, both</td><td class="num">$31k</td><td class="num">$87k</td><td class="num">$99k</td><td class="num">$113k</td></tr>
+      <tr><th>Market</th><th class="num">12:27 PM</th><th class="num">1:09 PM</th><th class="num">1:36 PM</th><th class="num">2:02 PM</th></tr>
+      <tr><td>Compute price</td><td class="num">$433</td><td class="num">$175</td><td class="num">$138</td><td class="num">$79</td></tr>
+      <tr><td>Compute served</td><td class="num">66%</td><td class="num">390%</td><td class="num">538%</td><td class="num">1,054%</td></tr>
+      <tr><td>Power price</td><td class="num">$462</td><td class="num">$389</td><td class="num">$303</td><td class="num">$161</td></tr>
+      <tr><td>Power served</td><td class="num">6%</td><td class="num">36%</td><td class="num">90%</td><td class="num">305%</td></tr>
+      <tr><td>World income per tick</td><td class="num">$31k</td><td class="num">$87k</td><td class="num">$113k</td><td class="num">$154k</td></tr>
     </table>
-    <p class="note">The price formula caps each market near $98k per tick for the whole world, shared by every team in it. The caps rise about another 20% by the end of the match.</p>
+    <p class="note">The whole world earns about $154k per tick from these two markets, and each is capped near $100k however much hardware flies. It is shared by $88M of hardware already in orbit, most of it owned by six teams.</p>
   </div>
   <div class="card">
-    <h3 style="margin-top:0">Landing markets, empty</h3>
+    <h3 style="margin-top:0">What a new satellite is worth</h3>
     <table>
-      <tr><th>Market</th><th class="num">Sold so far</th><th class="num">Price per tonne</th></tr>
+      <tr><th>If other teams keep adding hardware…</th><th class="num">Income to the end</th><th class="num">After the flight</th></tr>
+      <tr><td>at half the recent pace</td><td class="num">$0.68M</td><td class="num">+$0.38M</td></tr>
+      <tr><td>at the recent pace</td><td class="num">$0.42M</td><td class="num">+$0.12M</td></tr>
+      <tr><td>doubling every half hour</td><td class="num">$0.14M</td><td class="num">−$0.16M</td></tr>
+    </table>
+    <p class="note">One compute satellite deployed at tick 5,200 and alive to the end. My estimates from the published price formula and the supply growth measured between 1:55 PM and 2:02 PM. A power satellite comes out near zero in the middle case.</p>
+  </div>
+</div>
+
+<div class="grid g2">
+  <div class="card">
+    <h3 style="margin-top:0">The empty markets</h3>
+    <table>
+      <tr><th>Goods</th><th class="num">Sold in any reading</th><th class="num">Price per tonne</th></tr>
       <tr><td>Zero-g biopharma</td><td class="num">0 t</td><td class="num">$241,800</td></tr>
       <tr><td>ZBLAN fibre</td><td class="num">0 t</td><td class="num">$175,000</td></tr>
       <tr><td>Zero-g semiconductors</td><td class="num">0 t</td><td class="num">$137,700</td></tr>
       <tr><td>Rare metals</td><td class="num">0 t</td><td class="num">$58,500 to $105,000</td></tr>
     </table>
-    <p class="note">Earth will take 121 t of zero-g goods and 244 t of rare metals per tick. Selling 5 t of biopharma in one tick lowers its price by 2.6%. Five of the ten contracts posted so far are also Earth-return deliveries, worth $680k to $1.25M each; three drew no bids.</p>
+    <p class="note">Sampled every tick from 4,246 to 4,325, plus eight readings since noon. Earth will take 128 t of zero-g goods per tick, so our selling barely moves the price. Nine teams now have a shipyard in orbit, so this window will not stay open.</p>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0">One zero-g cycle, capsule counted</h3>
+    <table>
+      <tr><th>Step</th><th class="num">Money</th></tr>
+      <tr><td>Flight 1: 13.5 t of inputs, plus the launch</td><td class="num">−$476k</td></tr>
+      <tr><td>Flight 2: a 6 t capsule and 7.5 t of inputs, plus the launch</td><td class="num">−$398k</td></tr>
+      <tr><td>21 t of inputs become 7.56 t of biopharma, landed and sold</td><td class="num">+$1,828k</td></tr>
+      <tr><td><strong>Per flight</strong></td><td class="num"><strong>about +$0.5M</strong></td></tr>
+    </table>
+    <p class="note">Before the one-off factory (about $150k), the capsule, deorbit propellant and any failure. Sending the capsule on every flight gives about +$0.25M per flight. Assumes one shipyard core runs one batch per tick.</p>
   </div>
 </div>
 
-<h3>One zero-g cycle, with the capsule's mass counted</h3>
+<h2>4. What we have</h2>
 <div class="card">
-<table>
-  <tr><th>Step</th><th>What</th><th class="num">Money</th></tr>
-  <tr><td>Flight 1</td><td>13.5 t of inputs: 2.70 t refined rare earths, 2.16 t silicon, 8.64 t water ice ($176k), plus the launch</td><td class="num">−$476k</td></tr>
-  <tr><td>Flight 2</td><td>The return capsule (about 6 t) and 7.5 t more inputs ($98k), plus the launch. Each launch is about $300k: $99.7k of propellant, as our first flight paid, and a new rocket at about $199k, inferred</td><td class="num">−$398k</td></tr>
-  <tr><td>Make</td><td>One shipyard core turns the 21 t of inputs into 7.56 t of biopharma in about 17 ticks</td><td class="num">—</td></tr>
-  <tr><td>Land and sell</td><td>The capsule reenters at about 13.6 t, just under the 14 t parachute limit, lands at Cornwall, and the product is sold on the Earth market</td><td class="num">+$1,828k</td></tr>
-  <tr><td><strong>Per flight</strong></td><td>two flights per landing, before the one-off factory (about $140k), the capsule, deorbit propellant and any failure. Sending the capsule up on every flight instead gives about +$0.25M per flight</td><td class="num"><strong>about +$0.5M</strong></td></tr>
-</table>
-<p class="note">My estimate from the published recipe and live prices, assuming one shipyard core runs one batch per tick and a capsule built from catalog parts weighs about 6 t. An earlier version of this table showed +$0.7M per cycle because it left the capsule out of the up-flight. We have not done any of this, and no reading shows anyone else selling.</p>
+<ul class="plain">
+  <li><strong>On the server:</strong> the ascent program <code>ascent_leo_v2</code>, which flew our first launch to 158 × 297 km at 51.6°, and the site program <code>edge-40312</code> written for the stage.</li>
+  <li><strong>At Cornwall:</strong> one launch pad and a 150 Mbps dish. Latitude 50.44°, corridor −20° to 115°, build costs ×0.88, propellant ×0.92.</li>
+  <li><strong>The rocket design:</strong> <code>bp_starter_lifter_mk1</code>, 13.5 t to orbit, 47.4 t dry, max-Q limit 54,000 Pa. We own none right now.</li>
+  <li><strong>In the repo:</strong> Anudeep's flight-proven guidance, his stream recorder and command sender, two flight simulators, a flight-computer linter, and the agent runtime with its guardrails and status page.</li>
+  <li><strong>On Azure:</strong> the <code>hack-rg</code> resource group and the FreeHand job that runs this page unattended.</li>
+  <li><strong>An offer:</strong> a rival sells rides to this orbit at $14,300 per tonne, less than our own $22,000. Use it only if our rockets prove slow to build.</li>
+</ul>
 </div>
 
-<h2>3. The playbook</h2>
-<p class="lede">Three tracks. Track A is the bet. Track B is a single flight for income while A is built. Track C keeps everything alive without anyone watching.</p>
-
-<div class="card track main">
-  <h3>Track A · Come down <span class="tag good">main bet</span></h3>
-  <ol>
-    <li><strong>Buy the reentry autopilot.</strong> <code>propose_p2p_contract</code> to <code>co-36906</code>, terms <code>software_license</code> for <code>gnc-38216</code>, $9,000. Ask in the same message which capsule it was tuned on; their listing says 18.7 t.</li>
-    <li><strong>Design the capsule.</strong> <code>design_parametric_vehicle</code> with a heat shield, parachutes, at least 5 t of cargo space and a small engine for the deorbit burn. Parachutes alone land up to 14 t.</li>
-    <li><strong>Qualify the reentry on the flight stand.</strong> Phase <code>atmospheric_reentry</code>, $2,000 per run. Limits: 14.5 g, touchdown at 8 m/s or less.</li>
-    <li><strong>Design the factory.</strong> <code>register_blueprint</code>: orbital bus, shipyard core, solar array, radiator, battery bank, cargo bay. About 12.3 t and $140k, one flight.</li>
-    <li><strong>Write the factory's site software.</strong> A <code>step_site</code> program that selects recipe <code>zero_g_biopharma</code>, manages power and cooling, and dodges debris. Bind it before deployment.</li>
-    <li><strong>Order one rocket now.</strong> <code>build_assembly</code> for <code>bp_starter_lifter_mk1</code> at <code>earth_cornwall</code>. Whichever track flies next needs it, and it tells us the real price and build time, which are not published.</li>
-    <li><strong>Flight 1: the factory.</strong> Launch to <code>leo_return</code> at azimuth 77°, <code>deploy_kit</code>, <code>bind_site_autonomy</code>. Both simulators fly this 12.3 t load to orbit.</li>
-    <li><strong>Flight 2: the capsule and the inputs.</strong> Then make, load, deorbit to Cornwall with <code>launch_transit</code>, and sell with <code>spot_trade</code>.</li>
-    <li><strong>Loop it.</strong> After the first sale, hand the cycle to the daemon. To double each load, the Heavy-A rocket design and autopilot are on sale for $10,900 together (29.6 t to orbit).</li>
-  </ol>
-  <dl class="kv">
-    <dt>Gate 1</dt><dd>A reentry that passes on the flight stand, and a mass budget that closes for ascent and landing together. Until then this track spends about $15k at most: the autopilot and up to three stand runs. No factory, no inputs, no launches.</dd>
-    <dt>Gate 2</dt><dd>First landed sale. Until then, commit no more than two flights to this track.</dd>
-    <dt>Orbit</dt><dd>The 51.6° orbit is at 86% collision risk, which breaks the rule below. Do not deploy the factory there until we know what that percentage means in hardware lost per tick; our recorder can measure it. One data point: our bare stage met one debris pass in about 550 ticks there and dodged it.</dd>
-    <dt>Realistic timing</dt><dd>First sale around 4:00 PM if four new things work first time. That is a stretch.</dd>
-    <dt>Stop rule</dt><dd>If there is no landed sale by tick 9,000 (about 5:15 PM), stop launching and keep the cash.</dd>
-  </dl>
-</div>
-
-<div class="card track side">
-  <h3>Track B · Earn while building <span class="tag warn">one flight</span></h3>
-  <ol>
-    <li><strong>Build one satellite with two solar power transmitters and a radiator</strong> (about 11.6 t, about $200k) and site software that dodges debris. A controller is on sale for $8,000.</li>
-    <li><strong>Fly it to the 51.6° orbit from Cornwall</strong> on the guidance that already worked, only if it passes the launch rules below at that moment. At 1:36 PM it does not: the orbit is at 86% collision risk.</li>
-    <li><strong>Do not repeat it</strong> unless the first one has paid for itself.</li>
-  </ol>
-  <dl class="kv">
-    <dt>Income</dt><dd>$740 to $900 per tick at $303, sliding toward about $400 as the market fills.</dd>
-    <dt>Pays back in</dt><dd>700 to 1,300 ticks. Worth roughly +$1M to $2M by the end if it survives.</dd>
-    <dt>What kills it</dt><dd>The price slide, and an 86% collision risk in that orbit.</dd>
-  </dl>
-</div>
-
-<div class="card track">
-  <h3>Track C · Run unattended <span class="tag info">always on</span></h3>
-  <ol>
-    <li><strong>File the project submission before 3:00 PM:</strong> public repository, one-minute video, notes of up to 2,000 characters. Ours is still missing.</li>
-    <li><strong>Deal with the stage in orbit.</strong> It has no software and a dead battery. Its health fell from 79% to 18% in about 360 ticks, and its value in our score from $126k to $29k. Stabilise it by binding the on-orbit site software Anudeep has written, or scrap it for metal and parts with <code>scrap_assembly</code>. Waiting is the one choice that only loses.</li>
-    <li><strong>Recorder into a database, then the daemon.</strong> Anudeep's <code>ground.py</code> records the stream and sends commands. Add storage and a loop that advances each mission only on confirmed receipts.</li>
-    <li><strong>A status page on Azure</strong> for the judges, in the <code>hack-rg</code> resource group.</li>
-    <li><strong>Watch for the next contract wave.</strong> One appeared at tick 2,400 with a 150-tick bidding window, for a rare-earth return to Earth. If they come every 2,400 ticks, the next is near tick 4,800, about 2:20 PM.</li>
-    <li><strong>No paid snapshots.</strong> Read state from the free stream.</li>
-  </ol>
-</div>
-
-<h2>4. Rules before every launch</h2>
-<div class="card">
-<table>
-  <tr><th>Rule</th><th>Threshold</th><th>Reading at 1:36 PM</th></tr>
-  <tr><td><strong>Software first</strong></td><td>Nothing is deployed without site software already bound.</td><td>Our bare stage lost three quarters of its health in about 360 ticks.</td></tr>
-  <tr><td><strong>Payback</strong></td><td>Flight cost ÷ income per tick is under a quarter of the ticks left.</td><td>6,377 left, so under about 1,590 ticks.</td></tr>
-  <tr><td><strong>Orbit</strong></td><td>Collision risk under 20% for anything meant to last. Up to 70% only if it pays back within 300 ticks.</td><td>51.6° orbit 86%. Free-flyer shell 21%. Geostationary 3%.</td></tr>
-  <tr><td><strong>Crowding</strong></td><td>Do not add to a market that is over 200% served.</td><td>Compute 538%. Power 90% and rising fast.</td></tr>
-  <tr><td><strong>Weather</strong></td><td>Clear at Cornwall, azimuth inside −20° to 115°.</td><td>Clear.</td></tr>
-  <tr><td><strong>End game</strong></td><td>No new power hardware after tick 8,500. Land and sell all goods and repay any credit before tick 10,080.</td><td>—</td></tr>
-</table>
-<p class="note">These thresholds are my judgment, not rules of the sim. Conditions here flip every ten to fifteen minutes, so the rules matter more than any single reading.</p>
-</div>
-
-<h2>5. What each option is worth now</h2>
-<div class="card">
-<table>
-  <tr><th>Option</th><th>Cost per flight</th><th>Return</th><th>Pays back in</th><th>Verdict</th></tr>
-  <tr><td><strong>Zero-g biopharma loop</strong></td><td>About $440k, plus a one-off factory and capsule</td><td>About $0.9M landed per flight: +$0.25M to $0.5M after costs</td><td>Each landing</td><td><span class="tag good">Main bet</span> Unproven. It repeats, and its market is not shrinking.</td></tr>
-  <tr><td><strong>Two power transmitters, 51.6° orbit</strong></td><td>About $500k, of which about $200k is the satellite</td><td>$740 to $900 per tick, falling</td><td>700 to 1,300 ticks</td><td><span class="tag warn">Once</span> Fails the orbit rule right now. If it flew and survived, one of these could be worth more than one zero-g flight.</td></tr>
-  <tr><td><strong>Same, in the free-flyer shell</strong></td><td>Adds a rented pad at Tenerife ($3,000 per launch) and moving the rocket there</td><td>Same income, 21% collision risk</td><td>Similar</td><td><span class="tag info">If B repeats</span></td></tr>
-  <tr><td><strong>Geostationary power</strong></td><td>—</td><td>About 0.5 km/s out of reach for our rocket with a satellite aboard</td><td>—</td><td><span class="tag bad">Cancelled</span></td></tr>
-  <tr><td><strong>Compute</strong></td><td>—</td><td>About $620 per tick per cluster, falling</td><td>—</td><td><span class="tag bad">Skip</span></td></tr>
-  <tr><td><strong>The Moon</strong></td><td>—</td><td>Needs several new kinds of flight and site software</td><td>—</td><td><span class="tag bad">Not today</span></td></tr>
-</table>
-</div>
-
-<h2>6. What our own flights taught us</h2>
+<h2>5. What our flights taught us</h2>
 <div class="grid g2">
   <div class="card">
-    <h3 style="margin-top:0">From the two stand runs and the launch</h3>
+    <h3 style="margin-top:0">The launch</h3>
     <ul class="plain">
       <li>The server leaves <code>body_mu_m3_s2</code> out of flight telemetry, though the documents list it. Stand run 1 failed on exactly that.</li>
       <li>Anudeep's notes report that the server does not keep <code>mem</code> between steps.</li>
-      <li>His local simulator matched the server within 0.35% on altitude and speed at staging.</li>
-      <li>Run 2 reached 164 × 306 km, and the real launch reached orbit.</li>
-      <li>The real blueprint weighs 47.4 t dry, including a 1.6 t fairing and a 4.2 t bus, with a max-Q limit of 54,000 Pa.</li>
-      <li>Fly <code>gnc/ascent_leo.py</code>. My own <code>ascent_v1</code> relies on both things the server does not provide, so it would fail there.</li>
+      <li>His simulator matched the server within 0.35% at staging.</li>
+      <li>Launch to <code>leo_return</code> from Cornwall at azimuth 77°. At 90° the orbit comes out at 50.4° and needs a plane change.</li>
     </ul>
   </div>
   <div class="card">
-    <h3 style="margin-top:0">From the stage we left in orbit</h3>
+    <h3 style="margin-top:0">The stage we left in orbit</h3>
     <ul class="plain">
-      <li>The flight carried nothing, and cost about $133k of value: $99.7k of propellant plus the lost first stage.</li>
-      <li>Propellant boils off at about 0.3% per tick. The stage had 17.9 t at tick 3,309, 9.7 t at tick 3,524 and 5.7 t at tick 3,703.</li>
-      <li>Without site software it overheated to 378 K, drained its battery and now runs at a quarter power.</li>
-      <li>It dodged one debris pass without damage at tick 3,317, so dodging does work.</li>
-      <li>It counted for $126k in our score at 1:21 PM and $29k at 1:36 PM, with health at 18%.</li>
+      <li>Tick 3,317: it met a debris pass and dodged it with no damage. It still had power.</li>
+      <li>It then overheated, drained its battery and fell to a quarter power. Health went from 79% to 18% in about 360 ticks.</li>
+      <li>Tick 4,000: it was destroyed in a collision. It no longer had the power to dodge.</li>
+      <li>Propellant in orbit boils off at about 0.3% per tick.</li>
     </ul>
   </div>
 </div>
 
-<h2>7. The field and the debris</h2>
+<h2>6. The score, verified</h2>
+<div class="card">
+<p>The ranking is Net Economic Value at the final tick. The physics document gives it as cash, plus cash in escrow, plus working off-Earth hardware at 110% of its appraisal (5% once wrecked), plus rockets, stowed kits, recovered boosters and extra launch pads, plus a conservative value for stockpiles at hubs, minus debt.</p>
+<ul class="plain">
+  <li>For our own company the reported value equalled cash plus fleet value to the cent at ticks 725, 3,341 and 3,704.</li>
+  <li>Fleet value falls with health: the rocket counted $159k on the pad, $126k at 79% health and $29k at 18%.</li>
+  <li>The weights for off-Earth hardware and stockpiles are untested, because we hold none.</li>
+</ul>
+</div>
+
+<h2>7. The field</h2>
 <div class="grid g2">
   <div class="card">
-    <h3 style="margin-top:0">Top of the table at 1:36 PM</h3>
+    <h3 style="margin-top:0">Top of the table at 1:55 PM</h3>
     <table>
       <tr><th>Team</th><th class="num">Value</th><th class="num">Per tick</th><th class="num">Hardware up</th></tr>
-      <tr><td>Banjo Aeronautics</td><td class="num">$50.2M</td><td class="num">+$18.8k</td><td class="num">$9.4M</td></tr>
-      <tr><td>Orbital Foundry</td><td class="num">$12.2M</td><td class="num">+$16.0k</td><td class="num">$6.9M</td></tr>
-      <tr><td>Ad Astra</td><td class="num">$10.3M</td><td class="num">+$3.5k</td><td class="num">$4.9M</td></tr>
-      <tr><td>New Atlantis</td><td class="num">$5.9M</td><td class="num">−$4.7k</td><td class="num">$4.8M</td></tr>
-      <tr><td>UAV</td><td class="num">$4.9M</td><td class="num">+$0.3k</td><td class="num">$3.5M</td></tr>
-      <tr><td>Do-nothing baseline</td><td class="num">$4.16M</td><td class="num">0</td><td class="num">—</td></tr>
-      <tr><td><strong>Us, 45th</strong></td><td class="num"><strong>$3.91M</strong></td><td class="num">−$0.3k</td><td class="num">$0.03M</td></tr>
+      <tr><td>Banjo Aeronautics</td><td class="num">$55.8M</td><td class="num">+$12.3k</td><td class="num">$16.7M</td></tr>
+      <tr><td>Orbital Foundry</td><td class="num">$20.6M</td><td class="num">+$18.4k</td><td class="num">$6.8M</td></tr>
+      <tr><td>Ad Astra</td><td class="num">$16.5M</td><td class="num">+$13.5k</td><td class="num">$6.8M</td></tr>
+      <tr><td>New Atlantis</td><td class="num">$15.7M</td><td class="num">+$21.5k</td><td class="num">$17.3M</td></tr>
+      <tr><td>Team Kevin #1</td><td class="num">$13.0M</td><td class="num">+$22.2k</td><td class="num">$8.0M</td></tr>
+      <tr><td>Starbound</td><td class="num">$11.2M</td><td class="num">+$22.1k</td><td class="num">$1.0M</td></tr>
+      <tr><td>UAV</td><td class="num">$6.4M</td><td class="num">+$3.3k</td><td class="num">$6.0M</td></tr>
+      <tr><td>plantastic</td><td class="num">$4.8M</td><td class="num">+$0.3k</td><td class="num">$0.2M</td></tr>
+      <tr><td><strong>Us, 51st</strong></td><td class="num"><strong>$3.88M</strong></td><td class="num">0</td><td class="num">—</td></tr>
     </table>
-    <p class="note">Per-tick change is measured between the 1:21 PM and 1:36 PM readings. Only six of 77 teams are above the baseline. One full zero-g cycle, two flights, would put us about sixth. Catching the leader needs the loop running at scale.</p>
+    <p class="note">Per-tick change is measured between the 1:36 PM and 1:55 PM readings. 45 teams have reached orbit and 37 of them are worth less than the $4.16M baseline. Starbound's gain comes with little hardware and nine completed contracts, so it is selling services, not power.</p>
   </div>
   <div class="card">
-    <h3 style="margin-top:0">Collision risk by orbit</h3>
+    <h3 style="margin-top:0">Debris by orbit at 1:55 PM</h3>
     <table>
-      <tr><th>Orbit</th><th class="num">12:15 PM</th><th class="num">1:09 PM</th><th class="num">1:21 PM</th><th class="num">1:36 PM</th></tr>
-      <tr><td>Low orbit, 51.6°</td><td class="num">100%</td><td class="num">38%</td><td class="num">70%</td><td class="num">86%</td></tr>
-      <tr><td>Free-flyer shell, 28.5°</td><td class="num">100%</td><td class="num">10%</td><td class="num">10%</td><td class="num">21%</td></tr>
-      <tr><td>Low orbit, equatorial</td><td class="num">100%</td><td class="num">100%</td><td class="num">100%</td><td class="num">100%</td></tr>
-      <tr><td>Low orbit, polar</td><td class="num">100%</td><td class="num">100%</td><td class="num">100%</td><td class="num">100%</td></tr>
-      <tr><td>Medium orbit</td><td class="num">1%</td><td class="num">62%</td><td class="num">60%</td><td class="num">100%</td></tr>
-      <tr><td>Geostationary</td><td class="num">6%</td><td class="num">4%</td><td class="num">3%</td><td class="num">3%</td></tr>
-      <tr><td>Lunar Gateway</td><td class="num">1%</td><td class="num">0.4%</td><td class="num">0.4%</td><td class="num">0.3%</td></tr>
+      <tr><th>Orbit</th><th class="num">Debris</th><th class="num">Collision risk</th></tr>
+      <tr><td>Low orbit, 51.6° (<code>leo_return</code>)</td><td class="num">0.01 t</td><td class="num">79%</td></tr>
+      <tr><td>Free-flyer shell, 28.5°</td><td class="num">8 t</td><td class="num">53%</td></tr>
+      <tr><td>Low orbit, equatorial</td><td class="num">39 t</td><td class="num">100%</td></tr>
+      <tr><td>Medium orbit</td><td class="num">61 t</td><td class="num">100%</td></tr>
+      <tr><td>Low orbit, polar</td><td class="num">126 t</td><td class="num">100%</td></tr>
+      <tr><td>Geostationary</td><td class="num">1.1 t</td><td class="num">5%</td></tr>
     </table>
-    <p class="note">The 51.6° orbit cleared and refilled within an hour. A factory needs quiet, so if the first cycle works, consider moving production to the free-flyer shell from a pad at Tenerife (28.3°N, the clearest weather of the low-latitude sites).</p>
+    <p class="note">Rivals' own listings say passes at <code>leo_return</code> are dodged with no damage, and that debris wear is what destroys hardware in the dirty shells. Our stage agrees with the first half. Geostationary is about 0.5 km/s beyond our rocket with a satellite aboard.</p>
   </div>
 </div>
 
 <h2>8. What was checked</h2>
 <div class="card">
-  <h3 style="margin-top:0">Local simulators</h3>
-  <p>Two independently written 0.5 s flight simulators, both using the real blueprint Anudeep pulled from the server (47.4 t dry, including a 1.6 t fairing and a 4.2 t bus). Launch from Cornwall at azimuth 77°.</p>
+  <p>Two independently written flight simulators, both on the real blueprint, launching from Cornwall at azimuth 77°:</p>
   <table>
-    <tr><th>Payload</th><th>Used for</th><th class="num">Reaches orbit</th><th class="num">Propellant left, simulator A</th><th class="num">Simulator B</th></tr>
+    <tr><th>Payload</th><th>Used for</th><th class="num">Reaches orbit</th><th class="num">Propellant left, A</th><th class="num">B</th></tr>
     <tr><td>0 t</td><td>the flight already flown</td><td class="num">50 of 50</td><td class="num">28.4 t</td><td class="num">27.4 t</td></tr>
-    <tr><td>6.8 t</td><td>one transmitter, for the geostationary check</td><td class="num">50 of 50</td><td class="num">22.6 t</td><td class="num">21.7 t</td></tr>
-    <tr><td>11.6 t</td><td>the two-transmitter satellite</td><td class="num">50 of 50</td><td class="num">18.3 t</td><td class="num">17.5 t</td></tr>
+    <tr><td>11.6 t</td><td>about a compute satellite</td><td class="num">50 of 50</td><td class="num">18.3 t</td><td class="num">17.5 t</td></tr>
     <tr><td>12.3 t</td><td>the factory</td><td class="num">50 of 50</td><td class="num">17.7 t</td><td class="num">16.9 t</td></tr>
-    <tr><td>13.5 t</td><td>a full load of inputs</td><td class="num">50 of 50</td><td class="num">16.6 t</td><td class="num">15.8 t</td></tr>
+    <tr><td>13.5 t</td><td>a full load</td><td class="num">50 of 50</td><td class="num">16.6 t</td><td class="num">15.8 t</td></tr>
   </table>
-  <p class="note">Simulator A is Anudeep's, flying the guidance that reached orbit, with wind up to 45 m/s and only the telemetry the server is known to send; it matched the server within 0.35% at staging. Simulator B is mine, one nominal run per payload. Peak pressure stays under 33.5 kPa against a 54 kPa limit, and load under 5.2 g against 13 g.</p>
-  <h3>Rule documents and live data</h3>
+  <p class="note">Simulator A is Anudeep's, flying the guidance that reached orbit, with wind up to 45 m/s. Simulator B is mine, one nominal run per payload. Peak pressure stays under 33.5 kPa against a 54 kPa limit, and load under 5.2 g against 13 g.</p>
   <ul class="plain">
-    <li>Every action name and field in the playbook was checked against the action reference.</li>
-    <li>Recipe quantities, module masses and prices, reentry limits and the price formula were checked against the catalog and the physics document.</li>
-    <li>Market, debris and leaderboard figures come from seven live readings between 12:15 PM and 1:36 PM.</li>
-  </ul>
-  <h3>Corrections this check forced</h3>
-  <ul class="plain">
-    <li><strong>The stage's propellant.</strong> I first wrote that it arrived with under 18 t. That reading was taken after about 160 ticks of boil-off; both simulators put arrival at 27 to 28 t.</li>
-    <li><strong>The geostationary shortfall.</strong> It is about 0.5 km/s, not 1.4. The plan is still cancelled.</li>
-    <li><strong>"Nobody has sold a tonne."</strong> The server reports sales per tick, not totals. What I can say is that no reading has shown any.</li>
-    <li><strong>The max-Q limit</strong> is 54,000 Pa on the real blueprint, not the 52,000 Pa default.</li>
-    <li><strong>The cycle margin.</strong> A teammate's review pointed out that the capsule's mass was missing from the up-flight. Counting it cuts the figure from about +$0.7M per cycle to about +$0.25M to $0.5M per flight.</li>
-  </ul>
-  <h3>Not validated in any simulator</h3>
-  <ul class="plain">
-    <li>Reentry and landing, and the factory's power and heat. No local simulator covers them yet.</li>
+    <li>Every action name and field on this page was checked against the action reference.</li>
+    <li>Recipes, module masses and prices, reentry limits and the price formula were checked against the catalog and the physics document.</li>
+    <li>Not validated in any simulator: reentry and landing, and the factory's power and heat.</li>
   </ul>
 </div>
 
-<h2>9. What I have not verified</h2>
+<h2>9. What is not verified</h2>
 <div class="card">
 <ul class="plain">
-  <li><strong>That a shipyard core on an Earth-launched bus runs the zero-g recipes.</strong> Three rivals show a shipyard deployed, so some route exists.</li>
-  <li><strong>That goods made in orbit from Earth-bought inputs sell at the export price.</strong> The rules say zero-g goods need orbital manufacture and a physical return; they do not mention where inputs come from.</li>
-  <li><strong>The capsule.</strong> How much engine the deorbit needs, and whether the bought autopilot fits a capsule we design.</li>
+  <li><strong>The price and build time of a rocket.</strong> Step 1 answers both.</li>
+  <li><strong>That a shipyard core on an Earth-launched bus runs the zero-g recipes,</strong> and how fast. I assumed one batch per tick.</li>
+  <li><strong>That goods made in orbit from Earth-bought inputs sell at the export price.</strong></li>
+  <li><strong>The capsule:</strong> its real mass, how much engine the deorbit needs, and where it may land.</li>
   <li><strong>That a kit and loose cargo can share one flight.</strong></li>
-  <li><strong>How fast one shipyard core runs a recipe.</strong> I assumed one batch per tick.</li>
-  <li><strong>Where a capsule can land.</strong> It may be limited to spaceports under its orbit's ground track.</li>
-  <li><strong>The price and build time of a new rocket.</strong> The first order answers both.</li>
-  <li><strong>What a collision-risk percentage means</strong> in hardware lost per tick.</li>
-  <li><strong>When the next contract wave comes.</strong> Tick 4,800 is a guess from one example.</li>
+  <li><strong>What a satellite really earns.</strong> The figures come from the published formulas, not from a measurement.</li>
+  <li><strong>That two transmitters need a shipyard.</strong> One rival's listing says so; <code>register_blueprint</code> would settle it.</li>
 </ul>
+<p class="note">Test each of these in the cheapest way available before betting on it.</p>
 </div>
 
-<h2>10. Fees</h2>
+<h2>10. How this page changed</h2>
 <div class="card">
 <ul class="plain">
-  <li><strong>Snapshot fees: $18,597 so far,</strong> still creeping up a few dollars at a time. Something using our team token pulls paid state snapshots. The free stream carries the same state.</li>
-  <li><strong>The two $2,000 charges are explained:</strong> they were the flight-stand runs at 12:26 PM and 12:32 PM that qualified the guidance.</li>
+  <li><strong>12:27 PM, version 1:</strong> a solar-power utility in geostationary orbit. Cancelled: our rocket is about 0.5 km/s short.</li>
+  <li><strong>1:36 PM, version 3:</strong> return cargo from orbit and run a zero-g factory. Kept.</li>
+  <li><strong>1:55 PM, version 3.1:</strong> a teammate's review showed the cycle margin left out the capsule's mass. Corrected from +$0.7M per cycle to +$0.25M to +$0.5M per flight, and a cheap first gate added.</li>
+  <li><strong>2:02 PM, version 4, locked:</strong> satellites are now about break-even, so they are optional and tested each time; the two-transmitter design is dropped; the orbit rule uses debris tonnage; the reentry controller has to be written, since the only one for sale was withdrawn.</li>
 </ul>
 </div>
 
 <footer>
-Sources: the server's physics, action, protocol and flight-computer documents (v18.4); its public catalog, market, contract and listing endpoints; leaderboard snapshots at ticks 725, 1,820, 1,951, 2,101, 3,066, 3,341 and 3,704; our own company stream to tick 3,703; two local flight simulators; the flight notes on branch <code>gnc/ascent-leo-v2</code>. Other teams' cash and income are hidden, so their per-tick figures are inferred from how their total value changes between snapshots. Income and cycle figures are estimates, not measurements.
+Sources: the server's physics, action, protocol and flight-computer documents (v18.4); its public catalog, market, contract and listing endpoints; leaderboard snapshots at ticks 725, 1,820, 1,951, 2,101, 3,066, 3,341, 3,704 and 4,159; a per-tick market sample from tick 4,246 to 4,325; our own company stream; two local flight simulators; the flight notes on branch <code>gnc/ascent-leo-v2</code>. Other teams' cash and income are hidden, so their per-tick figures are inferred from how their total value changes between snapshots. Income and cycle figures are estimates, not measurements.
 </footer>
 
 </main>
