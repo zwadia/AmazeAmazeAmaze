@@ -1,0 +1,724 @@
+{
+ "uid": "sol-telemetry",
+ "title": "Mission Control",
+ "tags": [
+  "space-race"
+ ],
+ "timezone": "utc",
+ "refresh": "10s",
+ "time": {
+  "from": "now-6h",
+  "to": "now"
+ },
+ "schemaVersion": 39,
+ "editable": true,
+ "panels": [
+  {
+   "type": "stat",
+   "title": "Match",
+   "transparent": false,
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "telemetry-pg"
+   },
+   "gridPos": {
+    "w": 8,
+    "h": 4,
+    "x": 0,
+    "y": 0
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "telemetry-pg"
+     },
+     "editorMode": "code",
+     "format": "table",
+     "rawQuery": true,
+     "rawSql": "WITH pulse AS (SELECT (packet->>'tick')::int AS tick, packet->'data' AS d FROM ground_stream_packets\n                    WHERE packet->>'kind' = 'telemetry_pulse' ORDER BY generation DESC, seq DESC LIMIT 1), latest AS (SELECT * FROM pulse ORDER BY tick DESC LIMIT 1)\n            SELECT tick AS \"Tick\", 10080 - tick AS \"Ticks left\", round((10080 - tick) * 2.5 / 60) AS \"Minutes left\",\n                   d->'home_weather'->>'clearance' AS \"Cornwall weather\",\n                   round((d->'home_weather'->>'wind_shear_ms')::numeric, 1) AS \"Wind shear m/s\" FROM latest"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {},
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "/.*/",
+     "values": false
+    },
+    "textMode": "value_and_name",
+    "colorMode": "none",
+    "graphMode": "none",
+    "justifyMode": "center"
+   },
+   "id": 1
+  },
+  {
+   "type": "stat",
+   "title": "Net value and rank",
+   "transparent": false,
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "telemetry-pg"
+   },
+   "gridPos": {
+    "w": 8,
+    "h": 4,
+    "x": 8,
+    "y": 0
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "telemetry-pg"
+     },
+     "editorMode": "code",
+     "format": "table",
+     "rawQuery": true,
+     "rawSql": "\n            WITH t AS (SELECT max(tick) AS tick FROM market.standings),\n                 us AS (SELECT s.* FROM market.standings s WHERE s.company_id = 'co-36922')\n            SELECT now.net_economic_value AS \"Net value\", now.rank AS \"Rank\",\n                   now.net_economic_value - past.net_economic_value AS \"Change, 100 ticks\", past.rank - now.rank AS \"Places gained\"\n              FROM t, LATERAL (SELECT * FROM us WHERE us.tick = t.tick) now,\n                   LATERAL (SELECT * FROM us WHERE us.tick <= t.tick - 100 ORDER BY us.tick DESC LIMIT 1) past"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {},
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Net value"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "currencyUSD"
+       },
+       {
+        "id": "decimals",
+        "value": 0
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Change, 100 ticks"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "currencyUSD"
+       },
+       {
+        "id": "decimals",
+        "value": 0
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "/.*/",
+     "values": false
+    },
+    "textMode": "value_and_name",
+    "colorMode": "none",
+    "graphMode": "none",
+    "justifyMode": "center"
+   },
+   "id": 2
+  },
+  {
+   "type": "stat",
+   "title": "Cash",
+   "transparent": false,
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "telemetry-pg"
+   },
+   "gridPos": {
+    "w": 8,
+    "h": 4,
+    "x": 16,
+    "y": 0
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "telemetry-pg"
+     },
+     "editorMode": "code",
+     "format": "table",
+     "rawQuery": true,
+     "rawSql": "WITH pulse AS (SELECT (packet->>'tick')::int AS tick, packet->'data' AS d FROM ground_stream_packets\n                    WHERE packet->>'kind' = 'telemetry_pulse' ORDER BY generation DESC, seq DESC LIMIT 60), latest AS (SELECT * FROM pulse ORDER BY tick DESC LIMIT 1)\n            SELECT (latest.d->>'cash')::float8 AS \"Cash\", (latest.d->>'cash')::float8 - (SELECT (d->>'cash')::float8 FROM pulse WHERE tick <= latest.tick - 20 ORDER BY tick DESC LIMIT 1) AS \"Change, 20 ticks\",\n                   (latest.d->>'credit_debt')::float8 AS \"Credit debt\" FROM latest"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {},
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Cash"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "currencyUSD"
+       },
+       {
+        "id": "decimals",
+        "value": 0
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Change, 20 ticks"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "currencyUSD"
+       },
+       {
+        "id": "decimals",
+        "value": 0
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Credit debt"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "currencyUSD"
+       },
+       {
+        "id": "decimals",
+        "value": 0
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "/.*/",
+     "values": false
+    },
+    "textMode": "value_and_name",
+    "colorMode": "none",
+    "graphMode": "none",
+    "justifyMode": "center"
+   },
+   "id": 3
+  },
+  {
+   "type": "stat",
+   "title": "Income",
+   "transparent": false,
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "telemetry-pg"
+   },
+   "gridPos": {
+    "w": 8,
+    "h": 4,
+    "x": 0,
+    "y": 4
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "telemetry-pg"
+     },
+     "editorMode": "code",
+     "format": "table",
+     "rawQuery": true,
+     "rawSql": "WITH pulse AS (SELECT (packet->>'tick')::int AS tick, packet->'data' AS d FROM ground_stream_packets\n                    WHERE packet->>'kind' = 'telemetry_pulse' ORDER BY generation DESC, seq DESC LIMIT 60), latest AS (SELECT * FROM pulse ORDER BY tick DESC LIMIT 1)\n            SELECT ((latest.d->>'beamed_power_revenue_usd')::float8 - (SELECT (d->>'beamed_power_revenue_usd')::float8 FROM pulse WHERE tick <= latest.tick - 20 ORDER BY tick DESC LIMIT 1)) / 20 AS \"Per tick\", ((latest.d->>'beamed_power_revenue_usd')::float8 - (SELECT (d->>'beamed_power_revenue_usd')::float8 FROM pulse WHERE tick <= latest.tick - 20 ORDER BY tick DESC LIMIT 1)) / 20 * 1440 AS \"Per hour\",\n                   (latest.d->>'beamed_power_revenue_usd')::float8 AS \"Power revenue to date\" FROM latest"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {},
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Per tick"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "currencyUSD"
+       },
+       {
+        "id": "decimals",
+        "value": 0
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Per hour"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "currencyUSD"
+       },
+       {
+        "id": "decimals",
+        "value": 0
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Power revenue to date"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "currencyUSD"
+       },
+       {
+        "id": "decimals",
+        "value": 0
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "/.*/",
+     "values": false
+    },
+    "textMode": "value_and_name",
+    "colorMode": "none",
+    "graphMode": "none",
+    "justifyMode": "center"
+   },
+   "id": 4
+  },
+  {
+   "type": "stat",
+   "title": "Satellites",
+   "transparent": false,
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "telemetry-pg"
+   },
+   "gridPos": {
+    "w": 8,
+    "h": 4,
+    "x": 8,
+    "y": 4
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "telemetry-pg"
+     },
+     "editorMode": "code",
+     "format": "table",
+     "rawQuery": true,
+     "rawSql": "WITH pulse AS (SELECT (packet->>'tick')::int AS tick, packet->'data' AS d FROM ground_stream_packets\n                    WHERE packet->>'kind' = 'telemetry_pulse' ORDER BY generation DESC, seq DESC LIMIT 1), latest AS (SELECT * FROM pulse ORDER BY tick DESC LIMIT 1)\n            SELECT count(*) FILTER (WHERE a->>'node_id' = 'geo_ring' AND (a->>'health')::float8 > 0) AS \"Earning at GEO\",\n                   count(*) FILTER (WHERE a->>'node_id' = 'leo_return') AS \"At LEO\",\n                   count(*) FILTER (WHERE (a->>'in_transit')::boolean) AS \"In transit\",\n                   count(*) FILTER (WHERE (a->>'has_fault')::boolean) AS \"With a fault\"\n              FROM latest, jsonb_array_elements(latest.d->'assemblies') a"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {},
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "/.*/",
+     "values": false
+    },
+    "textMode": "value_and_name",
+    "colorMode": "none",
+    "graphMode": "none",
+    "justifyMode": "center"
+   },
+   "id": 5
+  },
+  {
+   "type": "stat",
+   "title": "Next flight: go or hold (one satellite's income x ticks left / 3, against a $290,000 flight)",
+   "transparent": false,
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "telemetry-pg"
+   },
+   "gridPos": {
+    "w": 8,
+    "h": 4,
+    "x": 16,
+    "y": 4
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "telemetry-pg"
+     },
+     "editorMode": "code",
+     "format": "table",
+     "rawQuery": true,
+     "rawSql": "WITH pulse AS (SELECT (packet->>'tick')::int AS tick, packet->'data' AS d FROM ground_stream_packets\n                    WHERE packet->>'kind' = 'telemetry_pulse' ORDER BY generation DESC, seq DESC LIMIT 60), latest AS (SELECT * FROM pulse ORDER BY tick DESC LIMIT 1)\n            SELECT CASE WHEN ((latest.d->>'beamed_power_revenue_usd')::float8 - (SELECT (d->>'beamed_power_revenue_usd')::float8 FROM pulse WHERE tick <= latest.tick - 20 ORDER BY tick DESC LIMIT 1)) / 20 / nullif((SELECT count(*) FROM jsonb_array_elements(latest.d->'assemblies') a WHERE a->>'node_id' = 'geo_ring' AND (a->>'health')::float8 > 0), 0) * (10080 - latest.tick) / 3 > 290000 THEN 'GO' ELSE 'HOLD' END AS \"Call\",\n                   ((latest.d->>'beamed_power_revenue_usd')::float8 - (SELECT (d->>'beamed_power_revenue_usd')::float8 FROM pulse WHERE tick <= latest.tick - 20 ORDER BY tick DESC LIMIT 1)) / 20 / nullif((SELECT count(*) FROM jsonb_array_elements(latest.d->'assemblies') a WHERE a->>'node_id' = 'geo_ring' AND (a->>'health')::float8 > 0), 0) * (10080 - latest.tick) / 3 AS \"Expected return\", ((latest.d->>'beamed_power_revenue_usd')::float8 - (SELECT (d->>'beamed_power_revenue_usd')::float8 FROM pulse WHERE tick <= latest.tick - 20 ORDER BY tick DESC LIMIT 1)) / 20 / nullif((SELECT count(*) FROM jsonb_array_elements(latest.d->'assemblies') a WHERE a->>'node_id' = 'geo_ring' AND (a->>'health')::float8 > 0), 0) AS \"Per satellite per tick\" FROM latest"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {},
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Expected return"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "currencyUSD"
+       },
+       {
+        "id": "decimals",
+        "value": 0
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Per satellite per tick"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "currencyUSD"
+       },
+       {
+        "id": "decimals",
+        "value": 0
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "/.*/",
+     "values": false
+    },
+    "textMode": "value_and_name",
+    "colorMode": "none",
+    "graphMode": "none",
+    "justifyMode": "center"
+   },
+   "id": 6
+  },
+  {
+   "type": "akdor1154-vega-panel",
+   "title": "",
+   "transparent": true,
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "telemetry-pg"
+   },
+   "gridPos": {
+    "w": 8,
+    "h": 9,
+    "x": 0,
+    "y": 8
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "telemetry-pg"
+     },
+     "editorMode": "code",
+     "format": "table",
+     "rawQuery": true,
+     "rawSql": "WITH pulse AS (SELECT (packet->>'tick')::int AS tick, packet->'data' AS d FROM ground_stream_packets\n                    WHERE packet->>'kind' = 'telemetry_pulse' ORDER BY generation DESC, seq DESC LIMIT 3000)\n            SELECT tick, 'Cash' AS series, (d->>'cash')::float8 AS value FROM pulse\n            UNION ALL SELECT tick, 'Net value', net_economic_value FROM market.standings WHERE company_id = 'co-36922'\n            ORDER BY tick"
+    }
+   ],
+   "options": {
+    "vegaSpec": {
+     "text": "{\n \"width\": \"container\",\n \"height\": \"container\",\n \"$schema\": \"https://vega.github.io/schema/vega-lite/v5.json\",\n \"data\": {\n  \"name\": \"A\"\n },\n \"config\": {\n  \"background\": \"#ffffff\",\n  \"font\": \"Helvetica, Arial, sans-serif\",\n  \"title\": {\n   \"color\": \"#1f4e9c\",\n   \"fontSize\": 14,\n   \"anchor\": \"start\"\n  },\n  \"axis\": {\n   \"labelColor\": \"#222222\",\n   \"titleColor\": \"#222222\",\n   \"gridColor\": \"#e3e3e3\",\n   \"domainColor\": \"#8a8a8a\"\n  },\n  \"legend\": {\n   \"labelColor\": \"#222222\",\n   \"titleColor\": \"#222222\",\n   \"orient\": \"bottom\",\n   \"title\": null\n  },\n  \"view\": {\n   \"stroke\": null\n  }\n },\n \"title\": \"Cash and net value\",\n \"mark\": {\n  \"type\": \"line\",\n  \"tooltip\": true\n },\n \"encoding\": {\n  \"x\": {\n   \"field\": \"tick\",\n   \"type\": \"quantitative\",\n   \"scale\": {\n    \"zero\": false\n   }\n  },\n  \"y\": {\n   \"field\": \"value\",\n   \"type\": \"quantitative\",\n   \"title\": \"USD\",\n   \"axis\": {\n    \"format\": \"$~s\"\n   },\n   \"scale\": {\n    \"zero\": false\n   }\n  },\n  \"color\": {\n   \"field\": \"series\",\n   \"type\": \"nominal\",\n   \"scale\": {\n    \"range\": [\n     \"#1f4e9c\",\n     \"#222222\"\n    ]\n   }\n  }\n }\n}",
+     "parsedSpec": {
+      "text": "{\"width\": \"container\", \"height\": \"container\", \"$schema\": \"https://vega.github.io/schema/vega-lite/v5.json\", \"data\": {\"name\": \"A\"}, \"config\": {\"background\": \"#ffffff\", \"font\": \"Helvetica, Arial, sans-serif\", \"title\": {\"color\": \"#1f4e9c\", \"fontSize\": 14, \"anchor\": \"start\"}, \"axis\": {\"labelColor\": \"#222222\", \"titleColor\": \"#222222\", \"gridColor\": \"#e3e3e3\", \"domainColor\": \"#8a8a8a\"}, \"legend\": {\"labelColor\": \"#222222\", \"titleColor\": \"#222222\", \"orient\": \"bottom\", \"title\": null}, \"view\": {\"stroke\": null}}, \"title\": \"Cash and net value\", \"mark\": {\"type\": \"line\", \"tooltip\": true}, \"encoding\": {\"x\": {\"field\": \"tick\", \"type\": \"quantitative\", \"scale\": {\"zero\": false}}, \"y\": {\"field\": \"value\", \"type\": \"quantitative\", \"title\": \"USD\", \"axis\": {\"format\": \"$~s\"}, \"scale\": {\"zero\": false}}, \"color\": {\"field\": \"series\", \"type\": \"nominal\", \"scale\": {\"range\": [\"#1f4e9c\", \"#222222\"]}}}}",
+      "mode": "vega-lite"
+     }
+    }
+   },
+   "id": 7
+  },
+  {
+   "type": "akdor1154-vega-panel",
+   "title": "",
+   "transparent": true,
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "telemetry-pg"
+   },
+   "gridPos": {
+    "w": 8,
+    "h": 9,
+    "x": 8,
+    "y": 8
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "telemetry-pg"
+     },
+     "editorMode": "code",
+     "format": "table",
+     "rawQuery": true,
+     "rawSql": "WITH pulse AS (SELECT (packet->>'tick')::int AS tick, packet->'data' AS d FROM ground_stream_packets\n                    WHERE packet->>'kind' = 'telemetry_pulse' ORDER BY generation DESC, seq DESC LIMIT 3000)\n            SELECT tick, 'Beamed power' AS series, ((d->>'beamed_power_revenue_usd')::float8\n                   - lag((d->>'beamed_power_revenue_usd')::float8, 20) OVER (ORDER BY tick)) / 20 AS value\n              FROM pulse ORDER BY tick"
+    }
+   ],
+   "options": {
+    "vegaSpec": {
+     "text": "{\n \"width\": \"container\",\n \"height\": \"container\",\n \"$schema\": \"https://vega.github.io/schema/vega-lite/v5.json\",\n \"data\": {\n  \"name\": \"A\"\n },\n \"config\": {\n  \"background\": \"#ffffff\",\n  \"font\": \"Helvetica, Arial, sans-serif\",\n  \"title\": {\n   \"color\": \"#1f4e9c\",\n   \"fontSize\": 14,\n   \"anchor\": \"start\"\n  },\n  \"axis\": {\n   \"labelColor\": \"#222222\",\n   \"titleColor\": \"#222222\",\n   \"gridColor\": \"#e3e3e3\",\n   \"domainColor\": \"#8a8a8a\"\n  },\n  \"legend\": {\n   \"labelColor\": \"#222222\",\n   \"titleColor\": \"#222222\",\n   \"orient\": \"bottom\",\n   \"title\": null\n  },\n  \"view\": {\n   \"stroke\": null\n  }\n },\n \"title\": \"Income per tick (20-tick average)\",\n \"mark\": {\n  \"type\": \"line\",\n  \"tooltip\": true\n },\n \"encoding\": {\n  \"x\": {\n   \"field\": \"tick\",\n   \"type\": \"quantitative\",\n   \"scale\": {\n    \"zero\": false\n   }\n  },\n  \"y\": {\n   \"field\": \"value\",\n   \"type\": \"quantitative\",\n   \"title\": \"USD per tick\",\n   \"axis\": {\n    \"format\": \"$~s\"\n   },\n   \"scale\": {\n    \"zero\": false\n   }\n  },\n  \"color\": {\n   \"field\": \"series\",\n   \"type\": \"nominal\",\n   \"scale\": {\n    \"range\": [\n     \"#1f4e9c\",\n     \"#222222\"\n    ]\n   }\n  }\n }\n}",
+     "parsedSpec": {
+      "text": "{\"width\": \"container\", \"height\": \"container\", \"$schema\": \"https://vega.github.io/schema/vega-lite/v5.json\", \"data\": {\"name\": \"A\"}, \"config\": {\"background\": \"#ffffff\", \"font\": \"Helvetica, Arial, sans-serif\", \"title\": {\"color\": \"#1f4e9c\", \"fontSize\": 14, \"anchor\": \"start\"}, \"axis\": {\"labelColor\": \"#222222\", \"titleColor\": \"#222222\", \"gridColor\": \"#e3e3e3\", \"domainColor\": \"#8a8a8a\"}, \"legend\": {\"labelColor\": \"#222222\", \"titleColor\": \"#222222\", \"orient\": \"bottom\", \"title\": null}, \"view\": {\"stroke\": null}}, \"title\": \"Income per tick (20-tick average)\", \"mark\": {\"type\": \"line\", \"tooltip\": true}, \"encoding\": {\"x\": {\"field\": \"tick\", \"type\": \"quantitative\", \"scale\": {\"zero\": false}}, \"y\": {\"field\": \"value\", \"type\": \"quantitative\", \"title\": \"USD per tick\", \"axis\": {\"format\": \"$~s\"}, \"scale\": {\"zero\": false}}, \"color\": {\"field\": \"series\", \"type\": \"nominal\", \"scale\": {\"range\": [\"#1f4e9c\", \"#222222\"]}}}}",
+      "mode": "vega-lite"
+     }
+    }
+   },
+   "id": 8
+  },
+  {
+   "type": "akdor1154-vega-panel",
+   "title": "",
+   "transparent": true,
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "telemetry-pg"
+   },
+   "gridPos": {
+    "w": 8,
+    "h": 9,
+    "x": 16,
+    "y": 8
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "telemetry-pg"
+     },
+     "editorMode": "code",
+     "format": "table",
+     "rawQuery": true,
+     "rawSql": "SELECT tick, 'Clearing price' AS series, clearing_price_usd AS value\n              FROM market.sector_ticks WHERE sector_id = 'beamed_energy' ORDER BY tick"
+    }
+   ],
+   "options": {
+    "vegaSpec": {
+     "text": "{\n \"width\": \"container\",\n \"height\": \"container\",\n \"$schema\": \"https://vega.github.io/schema/vega-lite/v5.json\",\n \"data\": {\n  \"name\": \"A\"\n },\n \"config\": {\n  \"background\": \"#ffffff\",\n  \"font\": \"Helvetica, Arial, sans-serif\",\n  \"title\": {\n   \"color\": \"#1f4e9c\",\n   \"fontSize\": 14,\n   \"anchor\": \"start\"\n  },\n  \"axis\": {\n   \"labelColor\": \"#222222\",\n   \"titleColor\": \"#222222\",\n   \"gridColor\": \"#e3e3e3\",\n   \"domainColor\": \"#8a8a8a\"\n  },\n  \"legend\": {\n   \"labelColor\": \"#222222\",\n   \"titleColor\": \"#222222\",\n   \"orient\": \"bottom\",\n   \"title\": null\n  },\n  \"view\": {\n   \"stroke\": null\n  }\n },\n \"title\": \"Power price\",\n \"mark\": {\n  \"type\": \"line\",\n  \"tooltip\": true\n },\n \"encoding\": {\n  \"x\": {\n   \"field\": \"tick\",\n   \"type\": \"quantitative\",\n   \"scale\": {\n    \"zero\": false\n   }\n  },\n  \"y\": {\n   \"field\": \"value\",\n   \"type\": \"quantitative\",\n   \"title\": \"$/MWh\",\n   \"axis\": {\n    \"format\": \"$~s\"\n   },\n   \"scale\": {\n    \"zero\": false\n   }\n  },\n  \"color\": {\n   \"field\": \"series\",\n   \"type\": \"nominal\",\n   \"scale\": {\n    \"range\": [\n     \"#1f4e9c\",\n     \"#222222\"\n    ]\n   }\n  }\n }\n}",
+     "parsedSpec": {
+      "text": "{\"width\": \"container\", \"height\": \"container\", \"$schema\": \"https://vega.github.io/schema/vega-lite/v5.json\", \"data\": {\"name\": \"A\"}, \"config\": {\"background\": \"#ffffff\", \"font\": \"Helvetica, Arial, sans-serif\", \"title\": {\"color\": \"#1f4e9c\", \"fontSize\": 14, \"anchor\": \"start\"}, \"axis\": {\"labelColor\": \"#222222\", \"titleColor\": \"#222222\", \"gridColor\": \"#e3e3e3\", \"domainColor\": \"#8a8a8a\"}, \"legend\": {\"labelColor\": \"#222222\", \"titleColor\": \"#222222\", \"orient\": \"bottom\", \"title\": null}, \"view\": {\"stroke\": null}}, \"title\": \"Power price\", \"mark\": {\"type\": \"line\", \"tooltip\": true}, \"encoding\": {\"x\": {\"field\": \"tick\", \"type\": \"quantitative\", \"scale\": {\"zero\": false}}, \"y\": {\"field\": \"value\", \"type\": \"quantitative\", \"title\": \"$/MWh\", \"axis\": {\"format\": \"$~s\"}, \"scale\": {\"zero\": false}}, \"color\": {\"field\": \"series\", \"type\": \"nominal\", \"scale\": {\"range\": [\"#1f4e9c\", \"#222222\"]}}}}",
+      "mode": "vega-lite"
+     }
+    }
+   },
+   "id": 9
+  },
+  {
+   "type": "table",
+   "title": "Fleet",
+   "transparent": true,
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "telemetry-pg"
+   },
+   "gridPos": {
+    "w": 12,
+    "h": 10,
+    "x": 0,
+    "y": 17
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "telemetry-pg"
+     },
+     "editorMode": "code",
+     "format": "table",
+     "rawQuery": true,
+     "rawSql": "WITH pulse AS (SELECT (packet->>'tick')::int AS tick, packet->'data' AS d FROM ground_stream_packets\n                    WHERE packet->>'kind' = 'telemetry_pulse' ORDER BY generation DESC, seq DESC LIMIT 1), latest AS (SELECT * FROM pulse ORDER BY tick DESC LIMIT 1)\n            SELECT a->>'label' AS \"Label\", a->>'node_id' AS \"Orbit\", round(((a->>'health')::float8 * 100)::numeric) AS \"Health %\",\n                   round((a->>'fuel_t')::numeric, 1) AS \"Fuel t\", (a->>'has_fault')::boolean AS \"Fault\",\n                   (a->>'in_transit')::boolean AS \"In transit\"\n              FROM latest, jsonb_array_elements(latest.d->'assemblies') a ORDER BY a->>'label' !~ 'sat', a->>'label'"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "decimals": 0
+    },
+    "overrides": []
+   },
+   "id": 10
+  },
+  {
+   "type": "table",
+   "title": "Flight log",
+   "transparent": true,
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "telemetry-pg"
+   },
+   "gridPos": {
+    "w": 12,
+    "h": 10,
+    "x": 12,
+    "y": 17
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "telemetry-pg"
+     },
+     "editorMode": "code",
+     "format": "table",
+     "rawQuery": true,
+     "rawSql": "WITH r AS (SELECT (packet->>'tick')::int AS tick, packet->'data'->>'summary' AS s FROM ground_stream_packets\n                    WHERE packet->>'kind' = 'action_receipt' AND (packet->'data'->>'ok')::boolean),\n            launch AS (SELECT tick, (regexp_match(s, ': ([0-9.]+ x [0-9.]+ km)'))[1] AS orbit,\n                              (regexp_match(s, 'fuel rem ([0-9.]+)t'))[1] AS left_t,\n                              (SELECT regexp_match(d.s, 'as ''([^'']+)'' \\((asm-[0-9]+)\\)') FROM r d\n                                WHERE d.tick > r.tick AND d.s LIKE 'deployed kit%' ORDER BY d.tick LIMIT 1) AS payload\n                         FROM r WHERE s LIKE 'ORBIT ACHIEVED%')\n            SELECT l.tick AS \"Tick\", l.payload[1] AS \"Payload\", l.orbit AS \"Orbit\", l.left_t AS \"Prop left t\",\n                   (SELECT (regexp_match(t.s, '-> ([a-z_]+) '))[1] || ', ' || (regexp_match(t.s, 'cruise prop ([0-9.]+)t'))[1]\n                           || ' t, ETA ' || (regexp_match(t.s, 'ETA (T[0-9]+)'))[1]\n                      FROM r t WHERE t.s LIKE 'Lambert departure ' || l.payload[2] || ':%' ORDER BY t.tick DESC LIMIT 1) AS \"Transfer\"\n              FROM launch l ORDER BY l.tick DESC"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "decimals": 0
+    },
+    "overrides": []
+   },
+   "id": 11
+  },
+  {
+   "type": "table",
+   "title": "Event feed (repeats of one message collapse into a count)",
+   "transparent": true,
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "telemetry-pg"
+   },
+   "gridPos": {
+    "w": 16,
+    "h": 11,
+    "x": 0,
+    "y": 27
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "telemetry-pg"
+     },
+     "editorMode": "code",
+     "format": "table",
+     "rawQuery": true,
+     "rawSql": "\n            WITH e AS (SELECT (packet->>'tick')::int AS tick,\n                              CASE packet->>'kind' WHEN 'action_receipt'\n                                   THEN CASE WHEN (packet->'data'->>'ok')::boolean THEN 'OK' ELSE 'FAIL' END\n                                   WHEN 'dm_received' THEN 'message' ELSE coalesce(packet->'data'->>'category', 'event') END AS kind,\n                              coalesce(packet->'data'->>'summary', packet->'data'->>'message', packet->'data'->>'body') AS text\n                         FROM ground_stream_packets WHERE packet->>'kind' IN ('action_receipt', 'event', 'dm_received')\n                        ORDER BY generation DESC, seq DESC LIMIT 400)\n            SELECT max(tick) AS \"Tick\", kind AS \"Kind\", count(*) AS \"Count\", left((array_agg(text ORDER BY tick DESC))[1], 220) AS \"Latest\"\n              FROM e GROUP BY kind, regexp_replace(text, '[0-9.]+', '#', 'g') ORDER BY 1 DESC LIMIT 60"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "decimals": 0
+    },
+    "overrides": []
+   },
+   "id": 12
+  },
+  {
+   "type": "table",
+   "title": "Leaderboard: top 8 and us",
+   "transparent": true,
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "telemetry-pg"
+   },
+   "gridPos": {
+    "w": 8,
+    "h": 11,
+    "x": 16,
+    "y": 27
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "telemetry-pg"
+     },
+     "editorMode": "code",
+     "format": "table",
+     "rawQuery": true,
+     "rawSql": "\n            SELECT rank AS \"Rank\", name AS \"Operator\", net_economic_value AS \"Net value\" FROM market.standings\n             WHERE tick = (SELECT max(tick) FROM market.standings) AND (rank <= 8 OR company_id = 'co-36922') ORDER BY rank"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "decimals": 0
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Net value"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "currencyUSD"
+       }
+      ]
+     }
+    ]
+   },
+   "id": 13
+  }
+ ]
+}

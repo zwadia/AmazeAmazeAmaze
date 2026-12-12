@@ -122,3 +122,19 @@ body=$(az containerapp job show --subscription SOP1 -g hack-rg -n sol-aaa-freeha
   | jq -c '{containers: [.containers[0] | .args = ["smoke"]]}')
 az rest --method post --url "https://management.azure.com$job/start?api-version=2025-01-01" --body "$body"
 ```
+
+## Dashboards
+
+| Resource | Type | Purpose |
+| --- | --- | --- |
+| `sol-aaa-grafana` | Container App in `sol-aaa-viz-cae` (public HTTPS, login required) | Grafana with the Vega panel plugin. Dashboards: Orbital Services Monitor, Mission Control, SOL fleet. |
+| `sol-aaa-viz-cae` | Container Apps environment with external ingress, subnet `viz` of `sol-aaa-vnet` | Hosts Grafana; `sol-aaa-cae` is internal-only |
+| `solaaaviz…` | Storage account, file share `grafana` | Grafana's own database, so dashboards edited in Grafana persist |
+| `sol-aaa-market` | Container App in `sol-aaa-cae`, no ingress | Records the public market feeds (`market/recorder.py`) into schema `market`. Holds no team token. |
+| `sol-aaa-grafana-dbgrant` | Container Apps Job (manual) | Creates the database logins `grafana_ro` (read-only) and `market_rw` (owns schema `market`) |
+
+Deploy with `infra/deploy-grafana.sh` (`infra/grafana.bicep`). It seeds the dashboards from `grafana/dashboards/` through Grafana's API and never overwrites one that exists unless run with `--reset-dashboards`. Grafana holds the live copy of each dashboard.
+
+The FreeHand job receives `GRAFANA_URL`, `GRAFANA_USER` and `GRAFANA_PASSWORD` (Grafana server admin), so FreeHand agents can create, change and delete anything in Grafana.
+
+The PostgreSQL server allows 25 connections and reserves 15 of them. `grafana_ro` and `market_rw` are members of `pg_use_reserved_connections` and hold at most two connections and one short-lived connection.

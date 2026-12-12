@@ -1,0 +1,786 @@
+{
+ "uid": "sol-monitor",
+ "title": "Orbital Services Monitor",
+ "tags": [
+  "space-race"
+ ],
+ "timezone": "utc",
+ "refresh": "10s",
+ "time": {
+  "from": "now-6h",
+  "to": "now"
+ },
+ "schemaVersion": 39,
+ "editable": true,
+ "panels": [
+  {
+   "type": "akdor1154-vega-panel",
+   "title": "",
+   "transparent": true,
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "telemetry-pg"
+   },
+   "gridPos": {
+    "w": 24,
+    "h": 4,
+    "x": 0,
+    "y": 0
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "telemetry-pg"
+     },
+     "editorMode": "code",
+     "format": "table",
+     "rawQuery": true,
+     "rawSql": "\n        SELECT 'MET day ' || to_char(day, 'FM99,999') || '  \u00b7  tick ' || to_char(tick, 'FM99,999') AS dateline,\n               'Vol. ' || (week / 52 + 1) || ', Issue ' || (week % 52 + 1) AS issue FROM market.now"
+    }
+   ],
+   "options": {
+    "vegaSpec": {
+     "text": "{\n \"width\": \"container\",\n \"height\": \"container\",\n \"$schema\": \"https://vega.github.io/schema/vega-lite/v5.json\",\n \"data\": {\n  \"name\": \"A\"\n },\n \"config\": {\n  \"background\": \"#ffffff\",\n  \"font\": \"Helvetica, Arial, sans-serif\",\n  \"title\": {\n   \"color\": \"#1f4e9c\",\n   \"fontSize\": 14,\n   \"anchor\": \"start\"\n  },\n  \"axis\": {\n   \"labelColor\": \"#222222\",\n   \"titleColor\": \"#222222\",\n   \"gridColor\": \"#e3e3e3\",\n   \"domainColor\": \"#8a8a8a\"\n  },\n  \"legend\": {\n   \"labelColor\": \"#222222\",\n   \"titleColor\": \"#222222\",\n   \"orient\": \"bottom\",\n   \"title\": null\n  },\n  \"view\": {\n   \"stroke\": null\n  }\n },\n \"layer\": [\n  {\n   \"data\": {\n    \"values\": [\n     {}\n    ]\n   },\n   \"mark\": {\n    \"type\": \"rect\",\n    \"color\": \"#1f4e9c\"\n   },\n   \"encoding\": {\n    \"x\": {\n     \"datum\": 0,\n     \"type\": \"quantitative\",\n     \"scale\": {\n      \"domain\": [\n       0,\n       100\n      ]\n     },\n     \"axis\": null\n    },\n    \"y\": {\n     \"datum\": 0,\n     \"type\": \"quantitative\",\n     \"scale\": {\n      \"domain\": [\n       0,\n       10\n      ]\n     },\n     \"axis\": null\n    },\n    \"x2\": {\n     \"datum\": 13\n    },\n    \"y2\": {\n     \"datum\": 10\n    }\n   }\n  },\n  {\n   \"data\": {\n    \"values\": [\n     {}\n    ]\n   },\n   \"mark\": {\n    \"type\": \"text\",\n    \"color\": \"#ffffff\",\n    \"fontSize\": 20,\n    \"fontWeight\": \"bold\"\n   },\n   \"encoding\": {\n    \"x\": {\n     \"datum\": 6.5,\n     \"type\": \"quantitative\",\n     \"scale\": {\n      \"domain\": [\n       0,\n       100\n      ]\n     },\n     \"axis\": null\n    },\n    \"y\": {\n     \"datum\": 5,\n     \"type\": \"quantitative\",\n     \"scale\": {\n      \"domain\": [\n       0,\n       10\n      ]\n     },\n     \"axis\": null\n    },\n    \"text\": {\n     \"value\": \"WEEKLY\"\n    }\n   }\n  },\n  {\n   \"data\": {\n    \"values\": [\n     {}\n    ]\n   },\n   \"mark\": {\n    \"type\": \"text\",\n    \"color\": \"#1f4e9c\",\n    \"fontSize\": 30,\n    \"fontWeight\": \"bold\"\n   },\n   \"encoding\": {\n    \"x\": {\n     \"datum\": 56,\n     \"type\": \"quantitative\",\n     \"scale\": {\n      \"domain\": [\n       0,\n       100\n      ]\n     },\n     \"axis\": null\n    },\n    \"y\": {\n     \"datum\": 6.6,\n     \"type\": \"quantitative\",\n     \"scale\": {\n      \"domain\": [\n       0,\n       10\n      ]\n     },\n     \"axis\": null\n    },\n    \"text\": {\n     \"value\": \"ORBITAL SERVICES MONITOR\"\n    }\n   }\n  },\n  {\n   \"mark\": {\n    \"type\": \"text\",\n    \"color\": \"#222222\",\n    \"fontSize\": 14\n   },\n   \"encoding\": {\n    \"x\": {\n     \"datum\": 56,\n     \"type\": \"quantitative\",\n     \"scale\": {\n      \"domain\": [\n       0,\n       100\n      ]\n     },\n     \"axis\": null\n    },\n    \"y\": {\n     \"datum\": 2.6,\n     \"type\": \"quantitative\",\n     \"scale\": {\n      \"domain\": [\n       0,\n       10\n      ]\n     },\n     \"axis\": null\n    },\n    \"text\": {\n     \"field\": \"dateline\"\n    }\n   }\n  },\n  {\n   \"mark\": {\n    \"type\": \"text\",\n    \"color\": \"#222222\",\n    \"fontSize\": 14,\n    \"align\": \"right\"\n   },\n   \"encoding\": {\n    \"x\": {\n     \"datum\": 99,\n     \"type\": \"quantitative\",\n     \"scale\": {\n      \"domain\": [\n       0,\n       100\n      ]\n     },\n     \"axis\": null\n    },\n    \"y\": {\n     \"datum\": 2.6,\n     \"type\": \"quantitative\",\n     \"scale\": {\n      \"domain\": [\n       0,\n       10\n      ]\n     },\n     \"axis\": null\n    },\n    \"text\": {\n     \"field\": \"issue\"\n    }\n   }\n  },\n  {\n   \"data\": {\n    \"values\": [\n     {}\n    ]\n   },\n   \"mark\": {\n    \"type\": \"text\",\n    \"color\": \"#8a8a8a\",\n    \"fontSize\": 11,\n    \"align\": \"right\"\n   },\n   \"encoding\": {\n    \"x\": {\n     \"datum\": 99,\n     \"type\": \"quantitative\",\n     \"scale\": {\n      \"domain\": [\n       0,\n       100\n      ]\n     },\n     \"axis\": null\n    },\n    \"y\": {\n     \"datum\": 6.6,\n     \"type\": \"quantitative\",\n     \"scale\": {\n      \"domain\": [\n       0,\n       10\n      ]\n     },\n     \"axis\": null\n    },\n    \"text\": {\n     \"value\": \"Spaceport Cornwall ground segment \\u00b7 co-36922\"\n    }\n   }\n  }\n ]\n}",
+     "parsedSpec": {
+      "text": "{\"width\": \"container\", \"height\": \"container\", \"$schema\": \"https://vega.github.io/schema/vega-lite/v5.json\", \"data\": {\"name\": \"A\"}, \"config\": {\"background\": \"#ffffff\", \"font\": \"Helvetica, Arial, sans-serif\", \"title\": {\"color\": \"#1f4e9c\", \"fontSize\": 14, \"anchor\": \"start\"}, \"axis\": {\"labelColor\": \"#222222\", \"titleColor\": \"#222222\", \"gridColor\": \"#e3e3e3\", \"domainColor\": \"#8a8a8a\"}, \"legend\": {\"labelColor\": \"#222222\", \"titleColor\": \"#222222\", \"orient\": \"bottom\", \"title\": null}, \"view\": {\"stroke\": null}}, \"layer\": [{\"data\": {\"values\": [{}]}, \"mark\": {\"type\": \"rect\", \"color\": \"#1f4e9c\"}, \"encoding\": {\"x\": {\"datum\": 0, \"type\": \"quantitative\", \"scale\": {\"domain\": [0, 100]}, \"axis\": null}, \"y\": {\"datum\": 0, \"type\": \"quantitative\", \"scale\": {\"domain\": [0, 10]}, \"axis\": null}, \"x2\": {\"datum\": 13}, \"y2\": {\"datum\": 10}}}, {\"data\": {\"values\": [{}]}, \"mark\": {\"type\": \"text\", \"color\": \"#ffffff\", \"fontSize\": 20, \"fontWeight\": \"bold\"}, \"encoding\": {\"x\": {\"datum\": 6.5, \"type\": \"quantitative\", \"scale\": {\"domain\": [0, 100]}, \"axis\": null}, \"y\": {\"datum\": 5, \"type\": \"quantitative\", \"scale\": {\"domain\": [0, 10]}, \"axis\": null}, \"text\": {\"value\": \"WEEKLY\"}}}, {\"data\": {\"values\": [{}]}, \"mark\": {\"type\": \"text\", \"color\": \"#1f4e9c\", \"fontSize\": 30, \"fontWeight\": \"bold\"}, \"encoding\": {\"x\": {\"datum\": 56, \"type\": \"quantitative\", \"scale\": {\"domain\": [0, 100]}, \"axis\": null}, \"y\": {\"datum\": 6.6, \"type\": \"quantitative\", \"scale\": {\"domain\": [0, 10]}, \"axis\": null}, \"text\": {\"value\": \"ORBITAL SERVICES MONITOR\"}}}, {\"mark\": {\"type\": \"text\", \"color\": \"#222222\", \"fontSize\": 14}, \"encoding\": {\"x\": {\"datum\": 56, \"type\": \"quantitative\", \"scale\": {\"domain\": [0, 100]}, \"axis\": null}, \"y\": {\"datum\": 2.6, \"type\": \"quantitative\", \"scale\": {\"domain\": [0, 10]}, \"axis\": null}, \"text\": {\"field\": \"dateline\"}}}, {\"mark\": {\"type\": \"text\", \"color\": \"#222222\", \"fontSize\": 14, \"align\": \"right\"}, \"encoding\": {\"x\": {\"datum\": 99, \"type\": \"quantitative\", \"scale\": {\"domain\": [0, 100]}, \"axis\": null}, \"y\": {\"datum\": 2.6, \"type\": \"quantitative\", \"scale\": {\"domain\": [0, 10]}, \"axis\": null}, \"text\": {\"field\": \"issue\"}}}, {\"data\": {\"values\": [{}]}, \"mark\": {\"type\": \"text\", \"color\": \"#8a8a8a\", \"fontSize\": 11, \"align\": \"right\"}, \"encoding\": {\"x\": {\"datum\": 99, \"type\": \"quantitative\", \"scale\": {\"domain\": [0, 100]}, \"axis\": null}, \"y\": {\"datum\": 6.6, \"type\": \"quantitative\", \"scale\": {\"domain\": [0, 10]}, \"axis\": null}, \"text\": {\"value\": \"Spaceport Cornwall ground segment \\u00b7 co-36922\"}}}]}",
+      "mode": "vega-lite"
+     }
+    }
+   },
+   "id": 1
+  },
+  {
+   "type": "akdor1154-vega-panel",
+   "title": "",
+   "transparent": true,
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "telemetry-pg"
+   },
+   "gridPos": {
+    "w": 14,
+    "h": 10,
+    "x": 0,
+    "y": 4
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "telemetry-pg"
+     },
+     "editorMode": "code",
+     "format": "table",
+     "rawQuery": true,
+     "rawSql": "\n        SELECT s.week_of_year AS week,\n               CASE WHEN s.week / 52 = n.week / 52 THEN 'TY ' ELSE 'LY ' END || CASE sector_id WHEN 'beamed_energy' THEN 'Power' WHEN 'orbital_compute' THEN 'Compute' WHEN 'rare_metals' THEN 'Rare metals' ELSE 'Zero-g' END AS series, s.served_pct\n          FROM market.sector_weekly s, market.now n\n         WHERE sector_id IN ('beamed_energy', 'orbital_compute') AND s.week / 52 >= n.week / 52 - 1 ORDER BY 1"
+    }
+   ],
+   "options": {
+    "vegaSpec": {
+     "text": "{\n \"width\": \"container\",\n \"height\": \"container\",\n \"$schema\": \"https://vega.github.io/schema/vega-lite/v5.json\",\n \"data\": {\n  \"name\": \"A\"\n },\n \"config\": {\n  \"background\": \"#ffffff\",\n  \"font\": \"Helvetica, Arial, sans-serif\",\n  \"title\": {\n   \"color\": \"#1f4e9c\",\n   \"fontSize\": 14,\n   \"anchor\": \"start\"\n  },\n  \"axis\": {\n   \"labelColor\": \"#222222\",\n   \"titleColor\": \"#222222\",\n   \"gridColor\": \"#e3e3e3\",\n   \"domainColor\": \"#8a8a8a\"\n  },\n  \"legend\": {\n   \"labelColor\": \"#222222\",\n   \"titleColor\": \"#222222\",\n   \"orient\": \"bottom\",\n   \"title\": null\n  },\n  \"view\": {\n   \"stroke\": null\n  }\n },\n \"title\": \"Power v. Compute - World Supply (% of world demand served)\",\n \"mark\": {\n  \"type\": \"line\",\n  \"point\": true,\n  \"tooltip\": true\n },\n \"encoding\": {\n  \"x\": {\n   \"field\": \"week\",\n   \"type\": \"quantitative\",\n   \"title\": \"Week\",\n   \"scale\": {\n    \"domain\": [\n     1,\n     52\n    ]\n   },\n   \"axis\": {\n    \"values\": [\n     1,\n     8,\n     15,\n     22,\n     29,\n     36,\n     43,\n     50\n    ]\n   }\n  },\n  \"y\": {\n   \"field\": \"served_pct\",\n   \"type\": \"quantitative\",\n   \"title\": \"% of demand\"\n  },\n  \"color\": {\n   \"field\": \"series\",\n   \"type\": \"nominal\",\n   \"scale\": {\n    \"domain\": [\n     \"LY Power\",\n     \"LY Compute\",\n     \"TY Power\",\n     \"TY Compute\"\n    ],\n    \"range\": [\n     \"#9db8e0\",\n     \"#b5b5b5\",\n     \"#1f4e9c\",\n     \"#222222\"\n    ]\n   }\n  },\n  \"strokeDash\": {\n   \"field\": \"series\",\n   \"type\": \"nominal\",\n   \"legend\": null,\n   \"scale\": {\n    \"domain\": [\n     \"LY Power\",\n     \"LY Compute\",\n     \"TY Power\",\n     \"TY Compute\"\n    ],\n    \"range\": [\n     [\n      4,\n      3\n     ],\n     [\n      4,\n      3\n     ],\n     [\n      1,\n      0\n     ],\n     [\n      1,\n      0\n     ]\n    ]\n   }\n  }\n }\n}",
+     "parsedSpec": {
+      "text": "{\"width\": \"container\", \"height\": \"container\", \"$schema\": \"https://vega.github.io/schema/vega-lite/v5.json\", \"data\": {\"name\": \"A\"}, \"config\": {\"background\": \"#ffffff\", \"font\": \"Helvetica, Arial, sans-serif\", \"title\": {\"color\": \"#1f4e9c\", \"fontSize\": 14, \"anchor\": \"start\"}, \"axis\": {\"labelColor\": \"#222222\", \"titleColor\": \"#222222\", \"gridColor\": \"#e3e3e3\", \"domainColor\": \"#8a8a8a\"}, \"legend\": {\"labelColor\": \"#222222\", \"titleColor\": \"#222222\", \"orient\": \"bottom\", \"title\": null}, \"view\": {\"stroke\": null}}, \"title\": \"Power v. Compute - World Supply (% of world demand served)\", \"mark\": {\"type\": \"line\", \"point\": true, \"tooltip\": true}, \"encoding\": {\"x\": {\"field\": \"week\", \"type\": \"quantitative\", \"title\": \"Week\", \"scale\": {\"domain\": [1, 52]}, \"axis\": {\"values\": [1, 8, 15, 22, 29, 36, 43, 50]}}, \"y\": {\"field\": \"served_pct\", \"type\": \"quantitative\", \"title\": \"% of demand\"}, \"color\": {\"field\": \"series\", \"type\": \"nominal\", \"scale\": {\"domain\": [\"LY Power\", \"LY Compute\", \"TY Power\", \"TY Compute\"], \"range\": [\"#9db8e0\", \"#b5b5b5\", \"#1f4e9c\", \"#222222\"]}}, \"strokeDash\": {\"field\": \"series\", \"type\": \"nominal\", \"legend\": null, \"scale\": {\"domain\": [\"LY Power\", \"LY Compute\", \"TY Power\", \"TY Compute\"], \"range\": [[4, 3], [4, 3], [1, 0], [1, 0]]}}}}",
+      "mode": "vega-lite"
+     }
+    }
+   },
+   "id": 2
+  },
+  {
+   "type": "akdor1154-vega-panel",
+   "title": "",
+   "transparent": true,
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "telemetry-pg"
+   },
+   "gridPos": {
+    "w": 10,
+    "h": 10,
+    "x": 14,
+    "y": 4
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "telemetry-pg"
+     },
+     "editorMode": "code",
+     "format": "table",
+     "rawQuery": true,
+     "rawSql": "\n        WITH w AS (SELECT s.*, n.week AS this_week, CASE sector_id WHEN 'beamed_energy' THEN 'Power' WHEN 'orbital_compute' THEN 'Compute' WHEN 'rare_metals' THEN 'Rare metals' ELSE 'Zero-g' END AS sector FROM market.sector_weekly s, market.now n WHERE sector_id IN ('beamed_energy', 'orbital_compute'))\n        SELECT 1 AS ord, sector, sector || ' TW' AS bar, served_pct FROM w WHERE week = this_week\n        UNION ALL SELECT 2, sector, sector || ' LW', served_pct FROM w WHERE week = this_week - 1\n        UNION ALL SELECT 3, sector, sector || ' YTD (Avg.)', avg(served_pct) FROM w WHERE week / 52 = this_week / 52 GROUP BY sector\n        UNION ALL SELECT 4, sector, sector || ' LY (Same Week)', served_pct FROM w WHERE week = this_week - 52\n        ORDER BY 1, 2 DESC"
+    }
+   ],
+   "options": {
+    "vegaSpec": {
+     "text": "{\n \"width\": \"container\",\n \"height\": \"container\",\n \"$schema\": \"https://vega.github.io/schema/vega-lite/v5.json\",\n \"data\": {\n  \"name\": \"A\"\n },\n \"config\": {\n  \"background\": \"#ffffff\",\n  \"font\": \"Helvetica, Arial, sans-serif\",\n  \"title\": {\n   \"color\": \"#1f4e9c\",\n   \"fontSize\": 14,\n   \"anchor\": \"start\"\n  },\n  \"axis\": {\n   \"labelColor\": \"#222222\",\n   \"titleColor\": \"#222222\",\n   \"gridColor\": \"#e3e3e3\",\n   \"domainColor\": \"#8a8a8a\"\n  },\n  \"legend\": {\n   \"labelColor\": \"#222222\",\n   \"titleColor\": \"#222222\",\n   \"orient\": \"bottom\",\n   \"title\": null\n  },\n  \"view\": {\n   \"stroke\": null\n  }\n },\n \"title\": \"Avg. Tick Supply (% of world demand served)\",\n \"encoding\": {\n  \"x\": {\n   \"field\": \"bar\",\n   \"type\": \"nominal\",\n   \"sort\": null,\n   \"title\": null,\n   \"axis\": {\n    \"labelAngle\": -30\n   }\n  },\n  \"y\": {\n   \"field\": \"served_pct\",\n   \"type\": \"quantitative\",\n   \"title\": \"% of demand\"\n  }\n },\n \"layer\": [\n  {\n   \"mark\": {\n    \"type\": \"bar\",\n    \"tooltip\": true\n   },\n   \"encoding\": {\n    \"color\": {\n     \"field\": \"sector\",\n     \"type\": \"nominal\",\n     \"scale\": {\n      \"domain\": [\n       \"Power\",\n       \"Compute\",\n       \"Rare metals\",\n       \"Zero-g\"\n      ],\n      \"range\": [\n       \"#1f4e9c\",\n       \"#222222\",\n       \"#b3362b\",\n       \"#2e7d4f\"\n      ]\n     },\n     \"legend\": null\n    }\n   }\n  },\n  {\n   \"mark\": {\n    \"type\": \"text\",\n    \"dy\": -7,\n    \"color\": \"#222222\"\n   },\n   \"encoding\": {\n    \"text\": {\n     \"field\": \"served_pct\",\n     \"type\": \"quantitative\",\n     \"format\": \",.0f\"\n    }\n   }\n  }\n ]\n}",
+     "parsedSpec": {
+      "text": "{\"width\": \"container\", \"height\": \"container\", \"$schema\": \"https://vega.github.io/schema/vega-lite/v5.json\", \"data\": {\"name\": \"A\"}, \"config\": {\"background\": \"#ffffff\", \"font\": \"Helvetica, Arial, sans-serif\", \"title\": {\"color\": \"#1f4e9c\", \"fontSize\": 14, \"anchor\": \"start\"}, \"axis\": {\"labelColor\": \"#222222\", \"titleColor\": \"#222222\", \"gridColor\": \"#e3e3e3\", \"domainColor\": \"#8a8a8a\"}, \"legend\": {\"labelColor\": \"#222222\", \"titleColor\": \"#222222\", \"orient\": \"bottom\", \"title\": null}, \"view\": {\"stroke\": null}}, \"title\": \"Avg. Tick Supply (% of world demand served)\", \"encoding\": {\"x\": {\"field\": \"bar\", \"type\": \"nominal\", \"sort\": null, \"title\": null, \"axis\": {\"labelAngle\": -30}}, \"y\": {\"field\": \"served_pct\", \"type\": \"quantitative\", \"title\": \"% of demand\"}}, \"layer\": [{\"mark\": {\"type\": \"bar\", \"tooltip\": true}, \"encoding\": {\"color\": {\"field\": \"sector\", \"type\": \"nominal\", \"scale\": {\"domain\": [\"Power\", \"Compute\", \"Rare metals\", \"Zero-g\"], \"range\": [\"#1f4e9c\", \"#222222\", \"#b3362b\", \"#2e7d4f\"]}, \"legend\": null}}}, {\"mark\": {\"type\": \"text\", \"dy\": -7, \"color\": \"#222222\"}, \"encoding\": {\"text\": {\"field\": \"served_pct\", \"type\": \"quantitative\", \"format\": \",.0f\"}}}]}",
+      "mode": "vega-lite"
+     }
+    }
+   },
+   "id": 3
+  },
+  {
+   "type": "akdor1154-vega-panel",
+   "title": "",
+   "transparent": true,
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "telemetry-pg"
+   },
+   "gridPos": {
+    "w": 24,
+    "h": 4,
+    "x": 0,
+    "y": 14
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "telemetry-pg"
+     },
+     "editorMode": "code",
+     "format": "table",
+     "rawQuery": true,
+     "rawSql": "\n        WITH n AS (SELECT * FROM market.now),\n        s AS (SELECT w.sector_id, max(w.served_pct) FILTER (WHERE w.week = n.week) AS tw,\n                     max(w.served_pct) FILTER (WHERE w.week = n.week - 1) AS lw,\n                     max(w.price) FILTER (WHERE w.week = n.week) AS price\n                FROM market.sector_weekly w, n GROUP BY w.sector_id),\n        t AS (SELECT max(tick) AS tick FROM market.standings),\n        us AS (SELECT rank, net_economic_value, (SELECT count(*) FROM market.standings, t WHERE standings.tick = t.tick) AS field,\n                      (SELECT rank FROM market.standings b, t WHERE b.company_id = a.company_id AND b.tick <= t.tick - 19\n                        ORDER BY b.tick DESC LIMIT 1) AS rank_lw\n                 FROM market.standings a, t WHERE a.tick = t.tick AND a.company_id = 'co-36922')\n        SELECT 1 AS n, '\u2022  Beamed power supply ' || CASE WHEN lw IS NULL THEN 'opened coverage at ' WHEN tw >= lw THEN 'rose ' || round((tw / nullif(lw, 0) - 1) * 100) || '% week-over-week to ' ELSE 'fell ' || round((1 - tw / nullif(lw, 0)) * 100) || '% week-over-week to ' END || round(tw) || '% of world demand; clearing price $'\n               || round(price) || '/MWh.' AS line FROM s WHERE sector_id = 'beamed_energy'\n        UNION ALL SELECT 2, '\u2022  Orbital compute supply ' || CASE WHEN lw IS NULL THEN 'opened coverage at ' WHEN tw >= lw THEN 'rose ' || round((tw / nullif(lw, 0) - 1) * 100) || '% week-over-week to ' ELSE 'fell ' || round((1 - tw / nullif(lw, 0)) * 100) || '% week-over-week to ' END || round(tw) || '% of world demand; clearing price $'\n               || round(price) || '/PFLOP-tick.' FROM s WHERE sector_id = 'orbital_compute'\n        UNION ALL SELECT 3, '\u2022  Landed markets: zero-g manufacturing ' || round(max(tw) FILTER (WHERE sector_id = 'zero_g_manufacturing'))\n               || '% served at $' || to_char(max(price) FILTER (WHERE sector_id = 'zero_g_manufacturing'), 'FM999,999,999')\n               || '/t; rare metals ' || round(max(tw) FILTER (WHERE sector_id = 'rare_metals')) || '% served at $'\n               || to_char(max(price) FILTER (WHERE sector_id = 'rare_metals'), 'FM999,999,999') || '/t.' FROM s\n        UNION ALL SELECT 4, '\u2022  AmazeAmazeAmaze ranks ' || rank || ' of ' || field || ' monitored operators at $'\n               || to_char(net_economic_value / 1e6, 'FM999,990.00') || 'M net economic value'\n               || CASE WHEN rank_lw IS NULL THEN '.' WHEN rank_lw > rank THEN ', up ' || (rank_lw - rank) || ' on the week.'\n                       WHEN rank_lw < rank THEN ', down ' || (rank - rank_lw) || ' on the week.' ELSE ', unchanged on the week.' END\n          FROM us\n        ORDER BY 1"
+    }
+   ],
+   "options": {
+    "vegaSpec": {
+     "text": "{\n \"width\": \"container\",\n \"height\": \"container\",\n \"$schema\": \"https://vega.github.io/schema/vega-lite/v5.json\",\n \"data\": {\n  \"name\": \"A\"\n },\n \"config\": {\n  \"background\": \"#ffffff\",\n  \"font\": \"Helvetica, Arial, sans-serif\",\n  \"title\": {\n   \"color\": \"#1f4e9c\",\n   \"fontSize\": 14,\n   \"anchor\": \"start\"\n  },\n  \"axis\": {\n   \"labelColor\": \"#222222\",\n   \"titleColor\": \"#222222\",\n   \"gridColor\": \"#e3e3e3\",\n   \"domainColor\": \"#8a8a8a\"\n  },\n  \"legend\": {\n   \"labelColor\": \"#222222\",\n   \"titleColor\": \"#222222\",\n   \"orient\": \"bottom\",\n   \"title\": null\n  },\n  \"view\": {\n   \"stroke\": null\n  }\n },\n \"mark\": {\n  \"type\": \"text\",\n  \"align\": \"left\",\n  \"fontSize\": 14,\n  \"color\": \"#222222\"\n },\n \"encoding\": {\n  \"x\": {\n   \"datum\": 0,\n   \"type\": \"quantitative\",\n   \"scale\": {\n    \"domain\": [\n     0,\n     100\n    ]\n   },\n   \"axis\": null\n  },\n  \"y\": {\n   \"field\": \"n\",\n   \"type\": \"ordinal\",\n   \"axis\": null\n  },\n  \"text\": {\n   \"field\": \"line\"\n  }\n }\n}",
+     "parsedSpec": {
+      "text": "{\"width\": \"container\", \"height\": \"container\", \"$schema\": \"https://vega.github.io/schema/vega-lite/v5.json\", \"data\": {\"name\": \"A\"}, \"config\": {\"background\": \"#ffffff\", \"font\": \"Helvetica, Arial, sans-serif\", \"title\": {\"color\": \"#1f4e9c\", \"fontSize\": 14, \"anchor\": \"start\"}, \"axis\": {\"labelColor\": \"#222222\", \"titleColor\": \"#222222\", \"gridColor\": \"#e3e3e3\", \"domainColor\": \"#8a8a8a\"}, \"legend\": {\"labelColor\": \"#222222\", \"titleColor\": \"#222222\", \"orient\": \"bottom\", \"title\": null}, \"view\": {\"stroke\": null}}, \"mark\": {\"type\": \"text\", \"align\": \"left\", \"fontSize\": 14, \"color\": \"#222222\"}, \"encoding\": {\"x\": {\"datum\": 0, \"type\": \"quantitative\", \"scale\": {\"domain\": [0, 100]}, \"axis\": null}, \"y\": {\"field\": \"n\", \"type\": \"ordinal\", \"axis\": null}, \"text\": {\"field\": \"line\"}}}",
+      "mode": "vega-lite"
+     }
+    }
+   },
+   "id": 4
+  },
+  {
+   "type": "table",
+   "title": "GEO Power Desk - marginal satellite economics at the current rate (match ends at tick 10,080)",
+   "transparent": true,
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "telemetry-pg"
+   },
+   "gridPos": {
+    "w": 24,
+    "h": 4,
+    "x": 0,
+    "y": 18
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "telemetry-pg"
+     },
+     "editorMode": "code",
+     "format": "table",
+     "rawQuery": true,
+     "rawSql": "\n        WITH p AS (SELECT (packet->>'tick')::int AS tick, (packet->'data'->>'beamed_power_revenue_usd')::float8 AS revenue,\n                           packet->'data'->'assemblies' AS assemblies\n                      FROM ground_stream_packets WHERE packet->>'kind' = 'telemetry_pulse'), r AS (SELECT (packet->>'tick')::int AS tick, packet->'data'->>'summary' AS s FROM ground_stream_packets\n                      WHERE packet->>'kind' = 'action_receipt' AND (packet->'data'->>'ok')::boolean),\n        launch AS (SELECT tick, lag(tick, 1, 0) OVER (ORDER BY tick) AS previous FROM r WHERE s LIKE 'ORBIT ACHIEVED%'),\n        sat AS (SELECT tick AS deployed, m[1] AS kit, m[2] AS label, m[3] AS asm\n                  FROM (SELECT tick, regexp_match(s, 'deployed kit (kit-[0-9]+) as ''(geosat[^'']*)'' \\((asm-[0-9]+)\\)') AS m FROM r) d\n                 WHERE m IS NOT NULL),\n        fleet AS (SELECT a->>'assembly_id' AS asm, a->>'node_id' AS node, (a->>'health')::float8 AS health\n                    FROM (SELECT packet FROM ground_stream_packets WHERE packet->>'kind' = 'telemetry_pulse'\n                           ORDER BY generation DESC, seq DESC LIMIT 1) latest,\n                         jsonb_array_elements(latest.packet->'data'->'assemblies') a),\n        cost AS (SELECT sat.*, l.tick AS launched,\n                        (SELECT min(tick) FROM r WHERE s LIKE 'Lambert departure ' || sat.asm || ':%geo_ring%') AS departed,\n                        (SELECT (regexp_match(s, ' for \\$([0-9]+)'))[1]::numeric FROM r WHERE s LIKE 'packed payload kit%' AND s LIKE '%(' || sat.kit || ',%' LIMIT 1) AS kit_usd,\n                        (SELECT (regexp_match(s, ' for \\$([0-9]+)'))[1]::numeric FROM r b WHERE b.s LIKE 'built %' AND b.s LIKE '%(' || (\n                            SELECT (regexp_match(t.s, 'from ([a-z_0-9-]+) ->'))[1] FROM r t\n                             WHERE t.s LIKE 'transferred %' AND t.s LIKE '%/' || sat.asm || ' at %' ORDER BY t.tick LIMIT 1) || ')%'\n                          LIMIT 1) AS lifter_usd,\n                        (SELECT sum((regexp_match(s, ' for \\$([0-9]+)'))[1]::numeric) FROM r WHERE s ~ '^bought .* (lox|lch4|lh2) ' AND tick > l.previous AND tick <= l.tick) AS propellant_usd\n                   FROM sat JOIN LATERAL (SELECT * FROM launch WHERE launch.tick < sat.deployed ORDER BY tick DESC LIMIT 1) l ON true),\n        now AS (SELECT max(tick) AS tick FROM p),\n        rate AS (SELECT (max(p.revenue) FILTER (WHERE p.tick = now.tick) - max(p.revenue) FILTER (WHERE p.tick = now.tick - 50)) / 50 AS per_tick,\n                        max(p.revenue) FILTER (WHERE p.tick = now.tick) AS cumulative FROM p, now),\n        station AS (SELECT count(*) AS sats FROM fleet WHERE node = 'geo_ring' AND health > 0),\n        spend AS (SELECT avg(coalesce(lifter_usd, 0) + kit_usd + propellant_usd) FILTER (WHERE departed IS NOT NULL AND lifter_usd IS NOT NULL) AS new_lifter,\n                         sum(coalesce(lifter_usd, 0) + kit_usd + propellant_usd) AS programme FROM cost),\n        power AS (SELECT clearing_price_usd AS price, saturation_ratio * 100 AS served FROM market.sector_ticks\n                   WHERE sector_id = 'beamed_energy' ORDER BY tick DESC LIMIT 1)\n        SELECT station.sats AS \"Sats on station\", round(power.price::numeric, 2) AS \"Power price $/MWh\",\n               round(power.served::numeric) AS \"World demand served %\", rate.per_tick AS \"Revenue per tick\",\n               rate.per_tick / nullif(station.sats, 0) AS \"Per sat per tick\", rate.cumulative AS \"Power revenue to date\",\n               spend.programme AS \"Programme spend\", spend.new_lifter AS \"All-in, new lifter\",\n               round((spend.new_lifter / nullif(rate.per_tick / nullif(station.sats, 0), 0))::numeric) AS \"Payback ticks\",\n               10080 - now.tick AS \"Ticks left\",\n               (10080 - now.tick) * rate.per_tick / nullif(station.sats, 0) AS \"Revenue left per sat\"\n          FROM now, rate, station, spend, power"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "decimals": 0
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Revenue per tick"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "currencyUSD"
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Per sat per tick"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "currencyUSD"
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Power revenue to date"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "currencyUSD"
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Programme spend"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "currencyUSD"
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "All-in, new lifter"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "currencyUSD"
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Revenue left per sat"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "currencyUSD"
+       }
+      ]
+     }
+    ]
+   },
+   "id": 5
+  },
+  {
+   "type": "table",
+   "title": "GEO Power Desk - all-in cost per deployment (propellant = pad purchases since the previous launch)",
+   "transparent": true,
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "telemetry-pg"
+   },
+   "gridPos": {
+    "w": 24,
+    "h": 7,
+    "x": 0,
+    "y": 22
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "telemetry-pg"
+     },
+     "editorMode": "code",
+     "format": "table",
+     "rawQuery": true,
+     "rawSql": "\n        WITH r AS (SELECT (packet->>'tick')::int AS tick, packet->'data'->>'summary' AS s FROM ground_stream_packets\n                      WHERE packet->>'kind' = 'action_receipt' AND (packet->'data'->>'ok')::boolean),\n        launch AS (SELECT tick, lag(tick, 1, 0) OVER (ORDER BY tick) AS previous FROM r WHERE s LIKE 'ORBIT ACHIEVED%'),\n        sat AS (SELECT tick AS deployed, m[1] AS kit, m[2] AS label, m[3] AS asm\n                  FROM (SELECT tick, regexp_match(s, 'deployed kit (kit-[0-9]+) as ''(geosat[^'']*)'' \\((asm-[0-9]+)\\)') AS m FROM r) d\n                 WHERE m IS NOT NULL),\n        fleet AS (SELECT a->>'assembly_id' AS asm, a->>'node_id' AS node, (a->>'health')::float8 AS health\n                    FROM (SELECT packet FROM ground_stream_packets WHERE packet->>'kind' = 'telemetry_pulse'\n                           ORDER BY generation DESC, seq DESC LIMIT 1) latest,\n                         jsonb_array_elements(latest.packet->'data'->'assemblies') a),\n        cost AS (SELECT sat.*, l.tick AS launched,\n                        (SELECT min(tick) FROM r WHERE s LIKE 'Lambert departure ' || sat.asm || ':%geo_ring%') AS departed,\n                        (SELECT (regexp_match(s, ' for \\$([0-9]+)'))[1]::numeric FROM r WHERE s LIKE 'packed payload kit%' AND s LIKE '%(' || sat.kit || ',%' LIMIT 1) AS kit_usd,\n                        (SELECT (regexp_match(s, ' for \\$([0-9]+)'))[1]::numeric FROM r b WHERE b.s LIKE 'built %' AND b.s LIKE '%(' || (\n                            SELECT (regexp_match(t.s, 'from ([a-z_0-9-]+) ->'))[1] FROM r t\n                             WHERE t.s LIKE 'transferred %' AND t.s LIKE '%/' || sat.asm || ' at %' ORDER BY t.tick LIMIT 1) || ')%'\n                          LIMIT 1) AS lifter_usd,\n                        (SELECT sum((regexp_match(s, ' for \\$([0-9]+)'))[1]::numeric) FROM r WHERE s ~ '^bought .* (lox|lch4|lh2) ' AND tick > l.previous AND tick <= l.tick) AS propellant_usd\n                   FROM sat JOIN LATERAL (SELECT * FROM launch WHERE launch.tick < sat.deployed ORDER BY tick DESC LIMIT 1) l ON true)\n        SELECT c.label AS \"Satellite\", c.launched AS \"Launch tick\", c.departed AS \"Left LEO\",\n               coalesce(c.lifter_usd, 0) AS \"Lifter\", c.kit_usd AS \"Kit\", c.propellant_usd AS \"Propellant\",\n               coalesce(c.lifter_usd, 0) + c.kit_usd + c.propellant_usd AS \"All-in\",\n               CASE WHEN f.node = 'geo_ring' AND f.health > 0 THEN 'On station'\n                    WHEN f.asm IS NULL THEN CASE WHEN c.departed IS NULL THEN 'Lost before GEO' ELSE 'Gone' END\n                    WHEN f.health <= 0 THEN 'Lost at ' || f.node ELSE 'At ' || f.node END AS \"Status\",\n               round((f.health * 100)::numeric) AS \"Health %\"\n          FROM cost c LEFT JOIN fleet f USING (asm) ORDER BY c.launched"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "decimals": 0
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Lifter"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "currencyUSD"
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Kit"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "currencyUSD"
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Propellant"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "currencyUSD"
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "All-in"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "currencyUSD"
+       }
+      ]
+     }
+    ]
+   },
+   "id": 6
+  },
+  {
+   "type": "table",
+   "title": "GEO Power Desk - health-adjusted outlook (wear over the last 300 ticks, projected linearly)",
+   "transparent": true,
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "telemetry-pg"
+   },
+   "gridPos": {
+    "w": 10,
+    "h": 8,
+    "x": 0,
+    "y": 29
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "telemetry-pg"
+     },
+     "editorMode": "code",
+     "format": "table",
+     "rawQuery": true,
+     "rawSql": "\n        WITH p AS (SELECT (packet->>'tick')::int AS tick, (packet->'data'->>'beamed_power_revenue_usd')::float8 AS revenue,\n                           packet->'data'->'assemblies' AS assemblies\n                      FROM ground_stream_packets WHERE packet->>'kind' = 'telemetry_pulse'),\n        h AS (SELECT p.tick, a->>'label' AS label, (a->>'health')::float8 AS health FROM p, jsonb_array_elements(p.assemblies) a\n               WHERE a->>'node_id' = 'geo_ring' AND p.tick > (SELECT max(tick) FROM p) - 300),\n        w AS (SELECT label, (array_agg(health ORDER BY tick DESC))[1] AS health, max(tick) AS tick,\n                     -regr_slope(health, tick) AS wear FROM h GROUP BY label)\n        SELECT label AS \"Satellite\", round((health * 100)::numeric, 1) AS \"Health %\",\n               round((wear * 100000)::numeric, 1) AS \"Wear % per 1,000 ticks\",\n               CASE WHEN wear > 0 THEN round((tick + (health - 0.4) / wear)::numeric) END AS \"Tick at 40% health\",\n               round((greatest(health - wear * (10080 - tick), 0) * 100)::numeric) AS \"Health % at match end\"\n          FROM w ORDER BY 1"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "decimals": 0
+    },
+    "overrides": []
+   },
+   "id": 7
+  },
+  {
+   "type": "akdor1154-vega-panel",
+   "title": "",
+   "transparent": true,
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "telemetry-pg"
+   },
+   "gridPos": {
+    "w": 14,
+    "h": 8,
+    "x": 10,
+    "y": 29
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "telemetry-pg"
+     },
+     "editorMode": "code",
+     "format": "table",
+     "rawQuery": true,
+     "rawSql": "\n        SELECT tick, clearing_price_usd AS price, saturation_ratio * 100 AS served_pct FROM market.sector_ticks\n         WHERE sector_id = 'beamed_energy' AND tick > (SELECT max(tick) FROM market.sector_ticks) - 600 ORDER BY tick"
+    }
+   ],
+   "options": {
+    "vegaSpec": {
+     "text": "{\n \"width\": \"container\",\n \"height\": \"container\",\n \"$schema\": \"https://vega.github.io/schema/vega-lite/v5.json\",\n \"data\": {\n  \"name\": \"A\"\n },\n \"config\": {\n  \"background\": \"#ffffff\",\n  \"font\": \"Helvetica, Arial, sans-serif\",\n  \"title\": {\n   \"color\": \"#1f4e9c\",\n   \"fontSize\": 14,\n   \"anchor\": \"start\"\n  },\n  \"axis\": {\n   \"labelColor\": \"#222222\",\n   \"titleColor\": \"#222222\",\n   \"gridColor\": \"#e3e3e3\",\n   \"domainColor\": \"#8a8a8a\"\n  },\n  \"legend\": {\n   \"labelColor\": \"#222222\",\n   \"titleColor\": \"#222222\",\n   \"orient\": \"bottom\",\n   \"title\": null\n  },\n  \"view\": {\n   \"stroke\": null\n  }\n },\n \"title\": \"Beamed Power - clearing price (blue, $/MWh) v. world demand served (black, %)\",\n \"encoding\": {\n  \"x\": {\n   \"field\": \"tick\",\n   \"type\": \"quantitative\",\n   \"scale\": {\n    \"zero\": false\n   }\n  }\n },\n \"resolve\": {\n  \"scale\": {\n   \"y\": \"independent\"\n  }\n },\n \"layer\": [\n  {\n   \"mark\": {\n    \"type\": \"line\",\n    \"color\": \"#1f4e9c\",\n    \"tooltip\": true\n   },\n   \"encoding\": {\n    \"y\": {\n     \"field\": \"price\",\n     \"type\": \"quantitative\",\n     \"title\": \"$/MWh\",\n     \"axis\": {\n      \"titleColor\": \"#1f4e9c\"\n     }\n    }\n   }\n  },\n  {\n   \"mark\": {\n    \"type\": \"line\",\n    \"color\": \"#222222\",\n    \"tooltip\": true\n   },\n   \"encoding\": {\n    \"y\": {\n     \"field\": \"served_pct\",\n     \"type\": \"quantitative\",\n     \"title\": \"% of demand served\"\n    }\n   }\n  }\n ]\n}",
+     "parsedSpec": {
+      "text": "{\"width\": \"container\", \"height\": \"container\", \"$schema\": \"https://vega.github.io/schema/vega-lite/v5.json\", \"data\": {\"name\": \"A\"}, \"config\": {\"background\": \"#ffffff\", \"font\": \"Helvetica, Arial, sans-serif\", \"title\": {\"color\": \"#1f4e9c\", \"fontSize\": 14, \"anchor\": \"start\"}, \"axis\": {\"labelColor\": \"#222222\", \"titleColor\": \"#222222\", \"gridColor\": \"#e3e3e3\", \"domainColor\": \"#8a8a8a\"}, \"legend\": {\"labelColor\": \"#222222\", \"titleColor\": \"#222222\", \"orient\": \"bottom\", \"title\": null}, \"view\": {\"stroke\": null}}, \"title\": \"Beamed Power - clearing price (blue, $/MWh) v. world demand served (black, %)\", \"encoding\": {\"x\": {\"field\": \"tick\", \"type\": \"quantitative\", \"scale\": {\"zero\": false}}}, \"resolve\": {\"scale\": {\"y\": \"independent\"}}, \"layer\": [{\"mark\": {\"type\": \"line\", \"color\": \"#1f4e9c\", \"tooltip\": true}, \"encoding\": {\"y\": {\"field\": \"price\", \"type\": \"quantitative\", \"title\": \"$/MWh\", \"axis\": {\"titleColor\": \"#1f4e9c\"}}}}, {\"mark\": {\"type\": \"line\", \"color\": \"#222222\", \"tooltip\": true}, \"encoding\": {\"y\": {\"field\": \"served_pct\", \"type\": \"quantitative\", \"title\": \"% of demand served\"}}}]}",
+      "mode": "vega-lite"
+     }
+    }
+   },
+   "id": 8
+  },
+  {
+   "type": "akdor1154-vega-panel",
+   "title": "",
+   "transparent": true,
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "telemetry-pg"
+   },
+   "gridPos": {
+    "w": 24,
+    "h": 10,
+    "x": 0,
+    "y": 37
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "telemetry-pg"
+     },
+     "editorMode": "code",
+     "format": "table",
+     "rawQuery": true,
+     "rawSql": "\n        SELECT d.day, CASE sector_id WHEN 'beamed_energy' THEN 'Power' WHEN 'orbital_compute' THEN 'Compute' WHEN 'rare_metals' THEN 'Rare metals' ELSE 'Zero-g' END AS sector, d.parity_pct FROM market.sector_daily d, market.now n\n         WHERE d.day > n.day - 364 ORDER BY 1"
+    }
+   ],
+   "options": {
+    "vegaSpec": {
+     "text": "{\n \"width\": \"container\",\n \"height\": \"container\",\n \"$schema\": \"https://vega.github.io/schema/vega-lite/v5.json\",\n \"data\": {\n  \"name\": \"A\"\n },\n \"config\": {\n  \"background\": \"#ffffff\",\n  \"font\": \"Helvetica, Arial, sans-serif\",\n  \"title\": {\n   \"color\": \"#1f4e9c\",\n   \"fontSize\": 14,\n   \"anchor\": \"start\"\n  },\n  \"axis\": {\n   \"labelColor\": \"#222222\",\n   \"titleColor\": \"#222222\",\n   \"gridColor\": \"#e3e3e3\",\n   \"domainColor\": \"#8a8a8a\"\n  },\n  \"legend\": {\n   \"labelColor\": \"#222222\",\n   \"titleColor\": \"#222222\",\n   \"orient\": \"bottom\",\n   \"title\": null\n  },\n  \"view\": {\n   \"stroke\": null\n  }\n },\n \"title\": \"Parity Price Chart (clearing price as % of base price)\",\n \"layer\": [\n  {\n   \"mark\": {\n    \"type\": \"line\",\n    \"tooltip\": true\n   },\n   \"encoding\": {\n    \"x\": {\n     \"field\": \"day\",\n     \"type\": \"quantitative\",\n     \"title\": \"MET day\",\n     \"scale\": {\n      \"zero\": false\n     }\n    },\n    \"y\": {\n     \"field\": \"parity_pct\",\n     \"type\": \"quantitative\",\n     \"title\": \"% of base price\"\n    },\n    \"color\": {\n     \"field\": \"sector\",\n     \"type\": \"nominal\",\n     \"scale\": {\n      \"domain\": [\n       \"Power\",\n       \"Compute\",\n       \"Rare metals\",\n       \"Zero-g\"\n      ],\n      \"range\": [\n       \"#1f4e9c\",\n       \"#222222\",\n       \"#b3362b\",\n       \"#2e7d4f\"\n      ]\n     }\n    }\n   }\n  },\n  {\n   \"data\": {\n    \"values\": [\n     {}\n    ]\n   },\n   \"mark\": {\n    \"type\": \"rule\",\n    \"color\": \"#8a8a8a\",\n    \"strokeDash\": [\n     6,\n     4\n    ]\n   },\n   \"encoding\": {\n    \"y\": {\n     \"datum\": 100\n    }\n   }\n  }\n ]\n}",
+     "parsedSpec": {
+      "text": "{\"width\": \"container\", \"height\": \"container\", \"$schema\": \"https://vega.github.io/schema/vega-lite/v5.json\", \"data\": {\"name\": \"A\"}, \"config\": {\"background\": \"#ffffff\", \"font\": \"Helvetica, Arial, sans-serif\", \"title\": {\"color\": \"#1f4e9c\", \"fontSize\": 14, \"anchor\": \"start\"}, \"axis\": {\"labelColor\": \"#222222\", \"titleColor\": \"#222222\", \"gridColor\": \"#e3e3e3\", \"domainColor\": \"#8a8a8a\"}, \"legend\": {\"labelColor\": \"#222222\", \"titleColor\": \"#222222\", \"orient\": \"bottom\", \"title\": null}, \"view\": {\"stroke\": null}}, \"title\": \"Parity Price Chart (clearing price as % of base price)\", \"layer\": [{\"mark\": {\"type\": \"line\", \"tooltip\": true}, \"encoding\": {\"x\": {\"field\": \"day\", \"type\": \"quantitative\", \"title\": \"MET day\", \"scale\": {\"zero\": false}}, \"y\": {\"field\": \"parity_pct\", \"type\": \"quantitative\", \"title\": \"% of base price\"}, \"color\": {\"field\": \"sector\", \"type\": \"nominal\", \"scale\": {\"domain\": [\"Power\", \"Compute\", \"Rare metals\", \"Zero-g\"], \"range\": [\"#1f4e9c\", \"#222222\", \"#b3362b\", \"#2e7d4f\"]}}}}, {\"data\": {\"values\": [{}]}, \"mark\": {\"type\": \"rule\", \"color\": \"#8a8a8a\", \"strokeDash\": [6, 4]}, \"encoding\": {\"y\": {\"datum\": 100}}}]}",
+      "mode": "vega-lite"
+     }
+    }
+   },
+   "id": 9
+  },
+  {
+   "type": "table",
+   "title": "World supply (% of world demand served) - week ending today",
+   "transparent": true,
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "telemetry-pg"
+   },
+   "gridPos": {
+    "w": 24,
+    "h": 6,
+    "x": 0,
+    "y": 47
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "telemetry-pg"
+     },
+     "editorMode": "code",
+     "format": "table",
+     "rawQuery": true,
+     "rawSql": "\n        SELECT CASE sector_id WHEN 'beamed_energy' THEN 'Power' WHEN 'orbital_compute' THEN 'Compute' WHEN 'rare_metals' THEN 'Rare metals' ELSE 'Zero-g' END AS \"Sector\", min(d.unit_label) AS \"Unit\", round(max(d.served_pct) FILTER (WHERE d.day = n.day - 6)) AS \"D-6\", round(max(d.served_pct) FILTER (WHERE d.day = n.day - 5)) AS \"D-5\", round(max(d.served_pct) FILTER (WHERE d.day = n.day - 4)) AS \"D-4\", round(max(d.served_pct) FILTER (WHERE d.day = n.day - 3)) AS \"D-3\", round(max(d.served_pct) FILTER (WHERE d.day = n.day - 2)) AS \"D-2\", round(max(d.served_pct) FILTER (WHERE d.day = n.day - 1)) AS \"D-1\", round(max(d.served_pct) FILTER (WHERE d.day = n.day - 0)) AS \"Today\",\n               round(avg(d.served_pct) FILTER (WHERE d.day > n.day - 7)) AS \"TW avg\",\n               round(avg(d.served_pct) FILTER (WHERE d.day <= n.day - 7)) AS \"LW avg\",\n               round((avg(d.served_pct) FILTER (WHERE d.day > n.day - 7)\n                      / nullif(avg(d.served_pct) FILTER (WHERE d.day <= n.day - 7), 0) - 1) * 100) AS \"% Change\"\n          FROM market.sector_daily d, market.now n WHERE d.day > n.day - 14 GROUP BY sector_id ORDER BY 1"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "decimals": 0
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "% Change"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "percent"
+       }
+      ]
+     }
+    ]
+   },
+   "id": 10
+  },
+  {
+   "type": "akdor1154-vega-panel",
+   "title": "",
+   "transparent": true,
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "telemetry-pg"
+   },
+   "gridPos": {
+    "w": 12,
+    "h": 9,
+    "x": 0,
+    "y": 53
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "telemetry-pg"
+     },
+     "editorMode": "code",
+     "format": "table",
+     "rawQuery": true,
+     "rawSql": "\n        WITH w AS (SELECT s.*, n.week AS this_week, CASE sector_id WHEN 'beamed_energy' THEN 'Power' WHEN 'orbital_compute' THEN 'Compute' WHEN 'rare_metals' THEN 'Rare metals' ELSE 'Zero-g' END AS sector FROM market.sector_weekly s, market.now n)\n        SELECT 1 AS ord, 'This Week' AS period, sector, value FROM w WHERE week = this_week\n        UNION ALL SELECT 2, 'Last Week', sector, value FROM w WHERE week = this_week - 1\n        UNION ALL SELECT 3, 'YTD', sector, avg(value) FROM w WHERE week / 52 = this_week / 52 GROUP BY sector\n        ORDER BY 1"
+    }
+   ],
+   "options": {
+    "vegaSpec": {
+     "text": "{\n \"$schema\": \"https://vega.github.io/schema/vega-lite/v5.json\",\n \"data\": {\n  \"name\": \"A\"\n },\n \"config\": {\n  \"background\": \"#ffffff\",\n  \"font\": \"Helvetica, Arial, sans-serif\",\n  \"title\": {\n   \"color\": \"#1f4e9c\",\n   \"fontSize\": 14,\n   \"anchor\": \"start\"\n  },\n  \"axis\": {\n   \"labelColor\": \"#222222\",\n   \"titleColor\": \"#222222\",\n   \"gridColor\": \"#e3e3e3\",\n   \"domainColor\": \"#8a8a8a\"\n  },\n  \"legend\": {\n   \"labelColor\": \"#222222\",\n   \"titleColor\": \"#222222\",\n   \"orient\": \"bottom\",\n   \"title\": null\n  },\n  \"view\": {\n   \"stroke\": null\n  }\n },\n \"title\": \"World Clearing Value - share by sector\",\n \"facet\": {\n  \"column\": {\n   \"field\": \"period\",\n   \"type\": \"nominal\",\n   \"sort\": [\n    \"This Week\",\n    \"Last Week\",\n    \"YTD\"\n   ],\n   \"title\": null\n  }\n },\n \"spec\": {\n  \"width\": 150,\n  \"height\": 150,\n  \"mark\": {\n   \"type\": \"arc\",\n   \"tooltip\": true\n  },\n  \"encoding\": {\n   \"theta\": {\n    \"field\": \"value\",\n    \"type\": \"quantitative\",\n    \"stack\": \"normalize\"\n   },\n   \"color\": {\n    \"field\": \"sector\",\n    \"type\": \"nominal\",\n    \"scale\": {\n     \"domain\": [\n      \"Power\",\n      \"Compute\",\n      \"Rare metals\",\n      \"Zero-g\"\n     ],\n     \"range\": [\n      \"#1f4e9c\",\n      \"#222222\",\n      \"#b3362b\",\n      \"#2e7d4f\"\n     ]\n    }\n   }\n  }\n }\n}",
+     "parsedSpec": {
+      "text": "{\"$schema\": \"https://vega.github.io/schema/vega-lite/v5.json\", \"data\": {\"name\": \"A\"}, \"config\": {\"background\": \"#ffffff\", \"font\": \"Helvetica, Arial, sans-serif\", \"title\": {\"color\": \"#1f4e9c\", \"fontSize\": 14, \"anchor\": \"start\"}, \"axis\": {\"labelColor\": \"#222222\", \"titleColor\": \"#222222\", \"gridColor\": \"#e3e3e3\", \"domainColor\": \"#8a8a8a\"}, \"legend\": {\"labelColor\": \"#222222\", \"titleColor\": \"#222222\", \"orient\": \"bottom\", \"title\": null}, \"view\": {\"stroke\": null}}, \"title\": \"World Clearing Value - share by sector\", \"facet\": {\"column\": {\"field\": \"period\", \"type\": \"nominal\", \"sort\": [\"This Week\", \"Last Week\", \"YTD\"], \"title\": null}}, \"spec\": {\"width\": 150, \"height\": 150, \"mark\": {\"type\": \"arc\", \"tooltip\": true}, \"encoding\": {\"theta\": {\"field\": \"value\", \"type\": \"quantitative\", \"stack\": \"normalize\"}, \"color\": {\"field\": \"sector\", \"type\": \"nominal\", \"scale\": {\"domain\": [\"Power\", \"Compute\", \"Rare metals\", \"Zero-g\"], \"range\": [\"#1f4e9c\", \"#222222\", \"#b3362b\", \"#2e7d4f\"]}}}}}",
+      "mode": "vega-lite"
+     }
+    }
+   },
+   "id": 11
+  },
+  {
+   "type": "akdor1154-vega-panel",
+   "title": "",
+   "transparent": true,
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "telemetry-pg"
+   },
+   "gridPos": {
+    "w": 12,
+    "h": 9,
+    "x": 12,
+    "y": 53
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "telemetry-pg"
+     },
+     "editorMode": "code",
+     "format": "table",
+     "rawQuery": true,
+     "rawSql": "\n        SELECT d.day, CASE sector_id WHEN 'beamed_energy' THEN 'Power' WHEN 'orbital_compute' THEN 'Compute' WHEN 'rare_metals' THEN 'Rare metals' ELSE 'Zero-g' END AS sector, d.value FROM market.sector_daily d, market.now n\n         WHERE d.day > n.day - 364 ORDER BY 1"
+    }
+   ],
+   "options": {
+    "vegaSpec": {
+     "text": "{\n \"width\": \"container\",\n \"height\": \"container\",\n \"$schema\": \"https://vega.github.io/schema/vega-lite/v5.json\",\n \"data\": {\n  \"name\": \"A\"\n },\n \"config\": {\n  \"background\": \"#ffffff\",\n  \"font\": \"Helvetica, Arial, sans-serif\",\n  \"title\": {\n   \"color\": \"#1f4e9c\",\n   \"fontSize\": 14,\n   \"anchor\": \"start\"\n  },\n  \"axis\": {\n   \"labelColor\": \"#222222\",\n   \"titleColor\": \"#222222\",\n   \"gridColor\": \"#e3e3e3\",\n   \"domainColor\": \"#8a8a8a\"\n  },\n  \"legend\": {\n   \"labelColor\": \"#222222\",\n   \"titleColor\": \"#222222\",\n   \"orient\": \"bottom\",\n   \"title\": null\n  },\n  \"view\": {\n   \"stroke\": null\n  }\n },\n \"title\": \"Rolling 364-Day Clearing Value (USD per tick)\",\n \"mark\": {\n  \"type\": \"area\",\n  \"tooltip\": true\n },\n \"encoding\": {\n  \"x\": {\n   \"field\": \"day\",\n   \"type\": \"quantitative\",\n   \"title\": \"MET day\",\n   \"scale\": {\n    \"zero\": false\n   }\n  },\n  \"y\": {\n   \"field\": \"value\",\n   \"type\": \"quantitative\",\n   \"stack\": \"zero\",\n   \"title\": \"USD per tick\",\n   \"axis\": {\n    \"format\": \"$~s\"\n   }\n  },\n  \"color\": {\n   \"field\": \"sector\",\n   \"type\": \"nominal\",\n   \"scale\": {\n    \"domain\": [\n     \"Power\",\n     \"Compute\",\n     \"Rare metals\",\n     \"Zero-g\"\n    ],\n    \"range\": [\n     \"#1f4e9c\",\n     \"#222222\",\n     \"#b3362b\",\n     \"#2e7d4f\"\n    ]\n   }\n  }\n }\n}",
+     "parsedSpec": {
+      "text": "{\"width\": \"container\", \"height\": \"container\", \"$schema\": \"https://vega.github.io/schema/vega-lite/v5.json\", \"data\": {\"name\": \"A\"}, \"config\": {\"background\": \"#ffffff\", \"font\": \"Helvetica, Arial, sans-serif\", \"title\": {\"color\": \"#1f4e9c\", \"fontSize\": 14, \"anchor\": \"start\"}, \"axis\": {\"labelColor\": \"#222222\", \"titleColor\": \"#222222\", \"gridColor\": \"#e3e3e3\", \"domainColor\": \"#8a8a8a\"}, \"legend\": {\"labelColor\": \"#222222\", \"titleColor\": \"#222222\", \"orient\": \"bottom\", \"title\": null}, \"view\": {\"stroke\": null}}, \"title\": \"Rolling 364-Day Clearing Value (USD per tick)\", \"mark\": {\"type\": \"area\", \"tooltip\": true}, \"encoding\": {\"x\": {\"field\": \"day\", \"type\": \"quantitative\", \"title\": \"MET day\", \"scale\": {\"zero\": false}}, \"y\": {\"field\": \"value\", \"type\": \"quantitative\", \"stack\": \"zero\", \"title\": \"USD per tick\", \"axis\": {\"format\": \"$~s\"}}, \"color\": {\"field\": \"sector\", \"type\": \"nominal\", \"scale\": {\"domain\": [\"Power\", \"Compute\", \"Rare metals\", \"Zero-g\"], \"range\": [\"#1f4e9c\", \"#222222\", \"#b3362b\", \"#2e7d4f\"]}}}}",
+      "mode": "vega-lite"
+     }
+    }
+   },
+   "id": 12
+  },
+  {
+   "type": "akdor1154-vega-panel",
+   "title": "",
+   "transparent": true,
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "telemetry-pg"
+   },
+   "gridPos": {
+    "w": 24,
+    "h": 10,
+    "x": 0,
+    "y": 62
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "telemetry-pg"
+     },
+     "editorMode": "code",
+     "format": "table",
+     "rawQuery": true,
+     "rawSql": "\n        SELECT tick, percentile_cont(0.10) WITHIN GROUP (ORDER BY net_economic_value) AS p10,\n               percentile_cont(0.25) WITHIN GROUP (ORDER BY net_economic_value) AS p25,\n               percentile_cont(0.50) WITHIN GROUP (ORDER BY net_economic_value) AS median,\n               percentile_cont(0.75) WITHIN GROUP (ORDER BY net_economic_value) AS p75,\n               percentile_cont(0.90) WITHIN GROUP (ORDER BY net_economic_value) AS p90,\n               max(net_economic_value) FILTER (WHERE company_id = 'co-36922') AS us\n          FROM market.standings WHERE tick > (SELECT max(tick) FROM market.standings) - 2000 GROUP BY tick ORDER BY tick"
+    }
+   ],
+   "options": {
+    "vegaSpec": {
+     "text": "{\n \"width\": \"container\",\n \"height\": \"container\",\n \"$schema\": \"https://vega.github.io/schema/vega-lite/v5.json\",\n \"data\": {\n  \"name\": \"A\"\n },\n \"config\": {\n  \"background\": \"#ffffff\",\n  \"font\": \"Helvetica, Arial, sans-serif\",\n  \"title\": {\n   \"color\": \"#1f4e9c\",\n   \"fontSize\": 14,\n   \"anchor\": \"start\"\n  },\n  \"axis\": {\n   \"labelColor\": \"#222222\",\n   \"titleColor\": \"#222222\",\n   \"gridColor\": \"#e3e3e3\",\n   \"domainColor\": \"#8a8a8a\"\n  },\n  \"legend\": {\n   \"labelColor\": \"#222222\",\n   \"titleColor\": \"#222222\",\n   \"orient\": \"bottom\",\n   \"title\": null\n  },\n  \"view\": {\n   \"stroke\": null\n  }\n },\n \"title\": \"Field Ranges - Net Economic Value (band: 10th-90th and 25th-75th percentile; black: median; red: AmazeAmazeAmaze)\",\n \"encoding\": {\n  \"x\": {\n   \"field\": \"tick\",\n   \"type\": \"quantitative\",\n   \"title\": \"tick\",\n   \"scale\": {\n    \"zero\": false\n   }\n  }\n },\n \"layer\": [\n  {\n   \"mark\": {\n    \"type\": \"area\",\n    \"color\": \"#1f4e9c\",\n    \"opacity\": 0.15\n   },\n   \"encoding\": {\n    \"y\": {\n     \"field\": \"p10\",\n     \"type\": \"quantitative\",\n     \"title\": \"USD\",\n     \"axis\": {\n      \"format\": \"$~s\"\n     }\n    },\n    \"y2\": {\n     \"field\": \"p90\"\n    }\n   }\n  },\n  {\n   \"mark\": {\n    \"type\": \"area\",\n    \"color\": \"#1f4e9c\",\n    \"opacity\": 0.3\n   },\n   \"encoding\": {\n    \"y\": {\n     \"field\": \"p25\",\n     \"type\": \"quantitative\"\n    },\n    \"y2\": {\n     \"field\": \"p75\"\n    }\n   }\n  },\n  {\n   \"mark\": {\n    \"type\": \"line\",\n    \"color\": \"#222222\"\n   },\n   \"encoding\": {\n    \"y\": {\n     \"field\": \"median\",\n     \"type\": \"quantitative\"\n    }\n   }\n  },\n  {\n   \"mark\": {\n    \"type\": \"line\",\n    \"color\": \"#b3362b\",\n    \"strokeWidth\": 2.5,\n    \"tooltip\": true\n   },\n   \"encoding\": {\n    \"y\": {\n     \"field\": \"us\",\n     \"type\": \"quantitative\"\n    }\n   }\n  }\n ]\n}",
+     "parsedSpec": {
+      "text": "{\"width\": \"container\", \"height\": \"container\", \"$schema\": \"https://vega.github.io/schema/vega-lite/v5.json\", \"data\": {\"name\": \"A\"}, \"config\": {\"background\": \"#ffffff\", \"font\": \"Helvetica, Arial, sans-serif\", \"title\": {\"color\": \"#1f4e9c\", \"fontSize\": 14, \"anchor\": \"start\"}, \"axis\": {\"labelColor\": \"#222222\", \"titleColor\": \"#222222\", \"gridColor\": \"#e3e3e3\", \"domainColor\": \"#8a8a8a\"}, \"legend\": {\"labelColor\": \"#222222\", \"titleColor\": \"#222222\", \"orient\": \"bottom\", \"title\": null}, \"view\": {\"stroke\": null}}, \"title\": \"Field Ranges - Net Economic Value (band: 10th-90th and 25th-75th percentile; black: median; red: AmazeAmazeAmaze)\", \"encoding\": {\"x\": {\"field\": \"tick\", \"type\": \"quantitative\", \"title\": \"tick\", \"scale\": {\"zero\": false}}}, \"layer\": [{\"mark\": {\"type\": \"area\", \"color\": \"#1f4e9c\", \"opacity\": 0.15}, \"encoding\": {\"y\": {\"field\": \"p10\", \"type\": \"quantitative\", \"title\": \"USD\", \"axis\": {\"format\": \"$~s\"}}, \"y2\": {\"field\": \"p90\"}}}, {\"mark\": {\"type\": \"area\", \"color\": \"#1f4e9c\", \"opacity\": 0.3}, \"encoding\": {\"y\": {\"field\": \"p25\", \"type\": \"quantitative\"}, \"y2\": {\"field\": \"p75\"}}}, {\"mark\": {\"type\": \"line\", \"color\": \"#222222\"}, \"encoding\": {\"y\": {\"field\": \"median\", \"type\": \"quantitative\"}}}, {\"mark\": {\"type\": \"line\", \"color\": \"#b3362b\", \"strokeWidth\": 2.5, \"tooltip\": true}, \"encoding\": {\"y\": {\"field\": \"us\", \"type\": \"quantitative\"}}}]}",
+      "mode": "vega-lite"
+     }
+    }
+   },
+   "id": 13
+  },
+  {
+   "type": "table",
+   "title": "Monitored Operators - Net Economic Value, largest weekly moves",
+   "transparent": true,
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "telemetry-pg"
+   },
+   "gridPos": {
+    "w": 14,
+    "h": 10,
+    "x": 0,
+    "y": 72
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "telemetry-pg"
+     },
+     "editorMode": "code",
+     "format": "table",
+     "rawQuery": true,
+     "rawSql": "\n        WITH t AS (SELECT max(tick) AS tick FROM market.standings),\n             tw AS (SELECT s.* FROM market.standings s, t WHERE s.tick = t.tick),\n             lw AS (SELECT s.* FROM market.standings s\n                     WHERE s.tick = (SELECT max(b.tick) FROM market.standings b, t WHERE b.tick <= t.tick - 19))\n        SELECT tw.name AS \"Operator\", tw.rank AS \"Rank\", tw.net_economic_value AS \"This Week\",\n               lw.net_economic_value AS \"Last Week\", tw.net_economic_value - lw.net_economic_value AS \"Change\",\n               round(((tw.net_economic_value / nullif(lw.net_economic_value, 0) - 1) * 100)::numeric, 1) AS \"% Change\"\n          FROM tw JOIN lw USING (company_id)\n         ORDER BY abs(tw.net_economic_value - lw.net_economic_value) DESC LIMIT 10"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "decimals": 0
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "This Week"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "currencyUSD"
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Last Week"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "currencyUSD"
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Change"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "currencyUSD"
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "% Change"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "percent"
+       }
+      ]
+     }
+    ]
+   },
+   "id": 14
+  },
+  {
+   "type": "table",
+   "title": "Open Orders - peer-to-peer book",
+   "transparent": true,
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "telemetry-pg"
+   },
+   "gridPos": {
+    "w": 10,
+    "h": 10,
+    "x": 14,
+    "y": 72
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "telemetry-pg"
+     },
+     "editorMode": "code",
+     "format": "table",
+     "rawQuery": true,
+     "rawSql": "\n        SELECT commodity AS \"Commodity\", node_id AS \"Node\", side AS \"Side\", limit_price AS \"Limit\",\n               remaining_qty AS \"Qty\", expires_tick AS \"Expires\" FROM market.open_orders ORDER BY 1, 4"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "decimals": 0
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Limit"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "currencyUSD"
+       }
+      ]
+     }
+    ]
+   },
+   "id": 15
+  },
+  {
+   "type": "text",
+   "title": "",
+   "transparent": true,
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "telemetry-pg"
+   },
+   "gridPos": {
+    "w": 24,
+    "h": 5,
+    "x": 0,
+    "y": 82
+   },
+   "options": {
+    "mode": "markdown",
+    "content": "Disclaimer: AmazeAmazeAmaze, its crews and its autonomous agents shall not be liable for any damages, incidental, consequential or orbital, resulting from the use or content of this publication.\n\nSupply, demand and clearing prices are read from the public market feed every tick; operator standings every third tick. One tick is 8.64 hours of mission time, so a day is about 2.8 ticks, a week is 7 days and a year is 52 weeks. TW is this week, LW last week, TY this year, LY last year. Parity is the sector base price: $480/MWh beamed power, $620/PFLOP-tick orbital compute, $105,000/t rare metals, $175,000/t zero-g manufacturing. Coverage begins at the first recorded tick; earlier weeks are blank."
+   },
+   "id": 16
+  }
+ ]
+}

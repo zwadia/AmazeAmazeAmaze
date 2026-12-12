@@ -17,6 +17,11 @@ param anthropicApiKey string
 @secure()
 @minLength(1)
 param spaceRaceApiToken string
+@description('Grafana server-admin password: FreeHand maintains the dashboards.')
+@secure()
+@minLength(1)
+param grafanaAdminPassword string
+param grafanaUrl string = 'https://sol-aaa-grafana.proudtree-9efc0023.westus3.azurecontainerapps.io'
 @description('Longest a single execution may run, in seconds.')
 param replicaTimeout int = 10800
 
@@ -72,6 +77,10 @@ resource job 'Microsoft.App/jobs@2025-01-01' = {
           name: 'spacerace-api-token'
           value: spaceRaceApiToken
         }
+        {
+          name: 'grafana-admin-password'
+          value: grafanaAdminPassword
+        }
       ]
     }
     template: {
@@ -103,6 +112,18 @@ resource job 'Microsoft.App/jobs@2025-01-01' = {
             {
               name: 'AZURE_CLIENT_ID'
               value: identity.properties.clientId
+            }
+            {
+              name: 'GRAFANA_URL'
+              value: grafanaUrl
+            }
+            {
+              name: 'GRAFANA_USER'
+              value: 'admin'
+            }
+            {
+              name: 'GRAFANA_PASSWORD'
+              secretRef: 'grafana-admin-password'
             }
             {
               name: 'MISSION_STATE_URL'

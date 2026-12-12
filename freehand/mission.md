@@ -31,6 +31,23 @@ You are signed in to Azure with the managed identity `sol-aaa-freehand` (Contrib
   `solaaa12221ecb`, `sol-aaa-runtime`, `sol-aaa-github-main`, `sol-aaa-vnet`, the private DNS zone, `sol-aaa-db-init`,
   or this job `sol-aaa-freehand`. Do not create role assignments, Key Vaults or public endpoints.
 
+## Dashboards
+
+The team's Grafana is yours to maintain: `$GRAFANA_URL`, signed in as `$GRAFANA_USER` with `$GRAFANA_PASSWORD`
+(server admin, so you may create, change and delete dashboards, folders, data sources and users).
+
+- Use the HTTP API with basic auth, for example `curl -s -u "$GRAFANA_USER:$GRAFANA_PASSWORD" "$GRAFANA_URL/api/search"`.
+  Read a dashboard with `GET /api/dashboards/uid/<uid>` and save it with `POST /api/dashboards/db`
+  (`{"dashboard": ..., "overwrite": true}`). Never print the password.
+- Dashboards: `sol-monitor` (Orbital Services Monitor, the market bulletin and GEO power desk), `sol-telemetry`
+  (Mission Control) and `sol-fleet`. Charts are Vega-Lite panels (`akdor1154-vega-panel`): the panel reads
+  `options.vegaSpec.parsedSpec.text`, the spec as a JSON string, and each query's rows arrive as the dataset named
+  after its refId (`A`).
+- Data source `telemetry-pg` is read-only PostgreSQL: the company stream in `ground_stream_packets` (`packet` jsonb)
+  and the public market feeds in schema `market` (`sector_ticks`, `standings`, `open_orders`, `trades`, and the
+  views `now`, `sector_daily`, `sector_weekly`). Test a query with `POST /api/ds/query` before saving a panel.
+- Keep them accurate as the fleet and the strategy change. Dashboards are saved in Grafana itself and persist.
+
 ## You will be restarted
 
 This job is stopped and started again on every deploy, without warning. The next run is a fresh process: it keeps
