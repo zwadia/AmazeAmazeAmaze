@@ -226,3 +226,5 @@ __marimo__/
 .mcp.json
 spacerace-registration.json
 .claude/worktrees/
+
+spacerace.db*
