@@ -107,8 +107,16 @@ jobs:
           echo "deployed=true" >> "$GITHUB_OUTPUT"
       # Continuous delivery: a smoke run (read-only, no match actions) gates the restart. Only when it passes is the
       # running mission stopped and a new one started on the new image.
+      # Any person or agent can hold restarts with `gh variable set FREEHAND_RESTART_HOLD --body "<who and why>"`:
+      # the job still gets the new image, and the next run after `gh variable delete FREEHAND_RESTART_HOLD` restarts.
+      - name: Report a restart hold
+        if: steps.update.outputs.deployed == 'true' && vars.FREEHAND_RESTART_HOLD != ''
+        env:
+          HOLD: ${{ vars.FREEHAND_RESTART_HOLD }}
+        run: |
+          echo "::notice::Mission restart held ($HOLD). The job has the new image; the running mission was not touched."
       - name: Smoke-test the new image
-        if: steps.update.outputs.deployed == 'true'
+        if: steps.update.outputs.deployed == 'true' && vars.FREEHAND_RESTART_HOLD == ''
         env:
           RESOURCE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
           SUBSCRIPTION: ${{ vars.AZURE_SUBSCRIPTION_ID }}
@@ -128,7 +136,7 @@ jobs:
           echo "Smoke status: $status"
           [[ "$status" == Succeeded ]]
       - name: Restart the mission on the new image
-        if: steps.update.outputs.deployed == 'true'
+        if: steps.update.outputs.deployed == 'true' && vars.FREEHAND_RESTART_HOLD == ''
         env:
           RESOURCE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
           SUBSCRIPTION: ${{ vars.AZURE_SUBSCRIPTION_ID }}
