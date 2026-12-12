@@ -51,7 +51,8 @@
       "Two independent 0.5 s RK4 flight twins",
       "Flight-computer linter for the onboard Python subset",
       "Live strategy playbook from leaderboard and market reads",
-      "Azure resource group ready for the long-running agent"
+      "Azure resource group ready for the long-running agent",
+      "Logistics decision engine on live company telemetry"
     ],
     "stamp": {
       "line1": "IN ORBIT",
