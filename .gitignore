@@ -227,9 +227,11 @@ __marimo__/
 spacerace-registration.json
 .claude/worktrees/
 
+spacerace.db*
 # Demo video (Remotion) dependencies and render caches
 video/node_modules/
 video/out/
 video/.remotion/
 video/build/
 video/*.log
+
