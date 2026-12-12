@@ -10,7 +10,7 @@ param registryServer string = 'solaaa12221ecb.azurecr.io'
 param image string
 param spaceRaceApiUrl string = 'https://space-race.durableintel.com'
 @description('Blob container URL for durable mission state: the stateUrl output of freehand-state.bicep.')
-param missionStateUrl string = 'https://solaaafh12221ecb.blob.${environment().suffixes.storage}/mission-state'
+param missionStateUrl string = 'https://solaaafh12221ecb.blob.${az.environment().suffixes.storage}/mission-state'
 @secure()
 @minLength(1)
 param anthropicApiKey string

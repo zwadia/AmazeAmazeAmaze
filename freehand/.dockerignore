@@ -1,6 +1,7 @@
 *
 !Dockerfile
 !requirements.lock
+!team-requirements.lock
 !run.sh
 !mission_state.py
 !mission.md

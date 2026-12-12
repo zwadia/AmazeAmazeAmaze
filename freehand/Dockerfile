@@ -25,6 +25,16 @@ RUN chmod 0755 /opt/sol/run.sh /opt/sol/mission_state.py \
  && chmod 0644 /opt/sol/mission.md /opt/sol/strategy.txt /opt/sol/config.json \
  && ln -s /opt/sol/mission_state.py /usr/local/bin/mission
 
+# The team's own tools, read-only, from the repository root (BuildKit context `repo`): the recorder, the logistics
+# optimizer, the local ascent simulator and VM linter, and the flight software. Their two dependencies are pinned.
+COPY team-requirements.lock /tmp/team-requirements.lock
+RUN pip install --no-cache-dir --require-hashes -r /tmp/team-requirements.lock && rm /tmp/team-requirements.lock
+COPY --from=repo ground.py /opt/sol/team/ground.py
+COPY --from=repo logistics /opt/sol/team/logistics
+COPY --from=repo sim /opt/sol/team/sim
+COPY --from=repo tools /opt/sol/team/tools
+COPY --from=repo flight_sw /opt/sol/team/flight_sw
+
 USER 10001:10001
 ENV HOME=/home/freehand \
     FREEHAND_HOME=/home/freehand/.freehand \

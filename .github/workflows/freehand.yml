@@ -4,6 +4,11 @@ on:
   pull_request:
     paths:
       - 'freehand/**'
+      - 'ground.py'
+      - 'logistics/**'
+      - 'sim/**'
+      - 'tools/**'
+      - 'flight_sw/**'
       - 'infra/freehand-job.bicep'
       - 'infra/freehand-state.bicep'
       - '.github/workflows/freehand.yml'
@@ -11,6 +16,11 @@ on:
     branches: [main]
     paths:
       - 'freehand/**'
+      - 'ground.py'
+      - 'logistics/**'
+      - 'sim/**'
+      - 'tools/**'
+      - 'flight_sw/**'
       - 'infra/freehand-job.bicep'
       - '.github/workflows/freehand.yml'
   workflow_dispatch:
@@ -38,13 +48,19 @@ jobs:
           bicep build infra/freehand-job.bicep --stdout > /dev/null
           bicep build infra/freehand-state.bicep --stdout > /dev/null
       - name: Build image without credentials
-        run: docker build --platform linux/amd64 --pull --tag freehand:ci freehand
+        run: docker build --platform linux/amd64 --pull --build-context repo=. --tag freehand:ci freehand
       - name: Check the image runs as non-root with the pinned FreeHand
         run: |
           user=$(docker image inspect freehand:ci --format '{{.Config.User}}')
           [[ -n "$user" && "${user%%:*}" != 0 && "${user%%:*}" != root ]]
           docker run --rm --entrypoint freehand freehand:ci --version
           docker run --rm --entrypoint az freehand:ci version --query '"azure-cli"' -o tsv
+      - name: Check the team tools run inside the image
+        run: |
+          docker run --rm --entrypoint bash -e PYTHONPATH=/opt/sol/team freehand:ci -ec '
+            python3 /opt/sol/team/tools/lint_vm.py /opt/sol/team/flight_sw/ascent_v1.py
+            python3 -m logistics.demo > /dev/null
+            python3 -c "import requests, websockets, ast; ast.parse(open(\"/opt/sol/team/ground.py\").read())"'
 
   deploy:
     name: Publish image and update the FreeHand job
@@ -83,6 +99,7 @@ jobs:
           docker buildx build --platform linux/amd64 --pull --push \
             --provenance=false \
             --tag "$repository:$GITHUB_SHA-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" \
+            --build-context repo=. \
             --metadata-file "$metadata" freehand
           digest=$(jq -er '."containerimage.digest" | select(test("^sha256:[0-9a-f]{64}$"))' "$metadata")
           echo "image=$repository@$digest" >> "$GITHUB_OUTPUT"
@@ -98,8 +115,9 @@ jobs:
           # not start this workflow, so they must not cancel its deployment either.
           newer=$(gh api "repos/$GITHUB_REPOSITORY/compare/$GITHUB_SHA...main" --jq '
             if .status == "ahead" or .status == "identical" then
-              [.files[]?.filename | select(startswith("freehand/") or . == "infra/freehand-job.bicep"
-                                           or . == ".github/workflows/freehand.yml")] | length
+              [.files[]?.filename | select(test("^(freehand|logistics|sim|tools|flight_sw)/")
+                or . == "ground.py" or . == "infra/freehand-job.bicep"
+                or . == ".github/workflows/freehand.yml")] | length
             else "diverged" end')
           if [[ "$newer" != 0 ]]; then
             echo "Skipping deployment: main has newer FreeHand changes than this run ($newer)."

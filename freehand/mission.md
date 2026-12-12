@@ -52,6 +52,22 @@ When "Stored state" is not empty you are resuming. Do not repeat finished steps.
 "NO RESPONSE RECORDED" against the live state, then continue from the checkpoint's next step. The strategy file may
 have changed since the checkpoint was written; where they disagree, the strategy wins.
 
+## Team tools
+
+The team's own code is in `/opt/sol/team` (read-only; copy a file into your working directory to change it). Run it
+from your working directory with `PYTHONPATH=/opt/sol/team`. None of it costs money.
+
+- `python3 /opt/sol/team/ground.py record` records the company stream into `spacerace.db` in the current directory
+  (run it in the background, output to a file); `ground.py tail` shows the latest packets. Do not use
+  `ground.py send`: send actions only the way "The match" says.
+- `PYTHONPATH=/opt/sol/team python3 -m logistics.live [plan.json]` reads `spacerace.db` and ranks candidate missions
+  by risk-adjusted value against cash and a reserve. It is advisory and only as good as the probabilities you give
+  it. Read `/opt/sol/team/logistics/README.md` first.
+- `python3 /opt/sol/team/tools/lint_vm.py PATH [entry]` checks a flight or site program against the VM grammar, and
+  `python3 /opt/sol/team/tools/sim_ascent.py PATH --seeds 50` flies an ascent controller on the local simulator
+  (`/opt/sol/team/sim`). Pass both before any paid test-stand run.
+- `/opt/sol/team/flight_sw/ascent_v1.py` is the team's first ascent controller, for reference.
+
 ## Your scope
 
 Only this simulation and the Azure resources it needs. No other work.
