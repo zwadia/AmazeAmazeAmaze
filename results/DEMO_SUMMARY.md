@@ -113,3 +113,29 @@ k = 0.00026. LH2 boils off at 0.22%/tick, so batch 2 and the launch should follo
 ## 7. Spend to date
 
 Two flight test-stand runs: **$4,000** total. No propellant bought; nothing uploaded, bound or launched.
+
+## 8. Live launch (tick 3156): ORBIT ACHIEVED
+
+All three batches were sent in order; every action receipt came back `ok: true`.
+- Batch 1 (tick 3140): bought LOX 414.07 t ($60,423), LCH4 90.20 t ($29,648), LH2 15.73 t ($9,558) = **$99,629**, exactly as planned; uploaded `ascent_leo_v2` as `gnc-39423`.
+- Batch 2 (tick 3145): refuelled to 520.0 t; bound `gnc-39423` to `asm_starter_lifter_1`.
+- Batch 3 (tick 3149, weather clear, shear 7.2 m/s): `launch_transit` → `leo_return`, azimuth 77°. Transit `trn-39451`, flight `flt-39450`.
+
+> Orbit achieved at T+498.0s: **158.2 × 297.4 km**, ecc 0.011, **inc 51.6° (plane-change Δv = 0 m/s)**, Max-Q 30.8 kPa, peak 5.2 g, Δv 9202 m/s, 28.3 t propellant left. Arrived at `leo_return` (tick 3157).
+
+The orbit matches the test-stand result and the local "mem reset every step" model (eccentricity 0.011).
+
+**Open issue (not acted on):** at tick 3158 the server raised `subsystem_fault` / `cryo_ullage`. Tank ullage is
+self-pressurizing at 315 kPa (relief valves vent above 285 kPa), with a hint to "raise cryocooler_kw for Carnot ZBO".
+Onboard propellant fell from 28.26 t to 28.04 t within ~4 ticks; this looks like the vent losing LH2/LOX.
+
+## 9. On-orbit FDIR (step_site) — uploaded and bound
+
+- Tick 3589: `upload_site_autonomy` `site_lifter_fdir_v1` → `edge-40312` (ok). Tick 3592: bound to `asm_starter_lifter_1`; 0-lag local control active (ok). Cost $0.
+- Program (`gnc/site_lifter_fdir.py`) is stateless and doesn't use `mem`: it switches coolant to Loop-B, runs `edac_scrub` while SEUs are present and power-cycles on SEL, and gives the cryocooler power only from real surplus (zero during brownout). Checked with `tools/site_check.py` (9/9 scenarios) and the VM lint.
+- Observed over the 33 ticks after binding (3592→3625):
+  - Health fell 0.41 → 0.34 over the first 17 ticks, then held flat at **0.34** for 17 ticks.
+  - Bus temperature fell steadily, 315 K → 291 K.
+  - No new `coolant_loop` fault events.
+  - `avionics_seu` recurred once (count 8, down from 11).
+  - `cryo_ullage` keeps recurring at 315 kPa, and propellant keeps venting (~0.022 t/tick, 8.01 → 7.26 t). The power ratio stays at 0.24 with the battery at 0: the solar array (4.48 kW) can't cover the 4.0 kW base load plus eclipse, so there's no power for zero-boil-off cooling.

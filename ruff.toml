@@ -5,3 +5,7 @@ builtins = ["fabs", "sqrt", "sin", "cos", "tan", "asin", "acos", "atan", "atan2"
 
 [lint]
 select = ["E", "F", "W", "B"]
+
+[lint.per-file-ignores]
+# Flight-VM subset has no `is`; `== None` is mandatory there.
+"gnc/*" = ["E711"]

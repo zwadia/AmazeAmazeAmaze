@@ -43,7 +43,7 @@ ALLOWED = (ast.Module, ast.FunctionDef, ast.arguments, ast.arg, ast.Return, ast.
 BAD_AUG = (ast.FloorDiv, ast.Mod, ast.Pow)
 
 
-def static_lint(path):
+def static_lint(path, entry="step"):
     errs = []
     with open(path, "rb") as f:
         raw = f.read()
@@ -65,12 +65,12 @@ def static_lint(path):
         elif not isinstance(n, (ast.FunctionDef, ast.Import, ast.Assign, ast.Expr)):
             errs.append(f"line {n.lineno}: top-level {type(n).__name__} not allowed")
 
-    if "step" not in funcs:
-        errs.append("missing `def step(telem, mem):`")
+    if entry not in funcs:
+        errs.append(f"missing `def {entry}(telem, mem):`")
     else:
-        names = [a.arg for a in funcs["step"].args.args]
+        names = [a.arg for a in funcs[entry].args.args]
         if names != ["telem", "mem"]:
-            errs.append(f"step signature must be (telem, mem), got {names}")
+            errs.append(f"{entry} signature must be (telem, mem), got {names}")
 
     for node in ast.walk(tree):
         ln = getattr(node, "lineno", "?")
@@ -134,7 +134,7 @@ def static_lint(path):
             errs.append(f"recursion via {' -> '.join(seen + [f])}")
             return 99
         return 1 + max([depth(g, seen + [f]) for g in graph[f]] or [0])
-    d = depth("step", []) if "step" in funcs else 0
+    d = depth(entry, []) if entry in funcs else 0
     if d > 16:
         errs.append(f"call depth {d} > 16")
     return errs, {"source_bytes": len(raw), "functions": sorted(funcs), "call_depth": d}
@@ -201,8 +201,11 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("controller")
     ap.add_argument("--static", action="store_true")
+    ap.add_argument("--entry", default="step", help="step (flight) or step_site (site autonomy)")
     a = ap.parse_args()
-    errs, info = static_lint(a.controller)
+    if a.entry == "step_site":
+        a.static = True   # dynamic budget run is flight-only; see tools/site_check.py
+    errs, info = static_lint(a.controller, a.entry)
     print("static:", json.dumps(info))
     if not errs and not a.static:
         derrs, worst = dynamic_lint(a.controller, [None, 1000, 1001, 1002, 1003])

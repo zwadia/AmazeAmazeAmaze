@@ -1,0 +1,9 @@
+{
+ "actions": [
+  {
+   "kind": "bind_site_autonomy",
+   "assembly_id": "asm_starter_lifter_1",
+   "program_id": "site_lifter_fdir_v1"
+  }
+ ]
+}
