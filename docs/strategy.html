@@ -82,22 +82,40 @@
 <main>
 
 <h1>Space Race: how we win from here</h1>
-<p class="sub">Team AmazeAmazeAmaze · snapshot at match tick 2,101 (12:27 PM, Saturday 12 December) · built from the server's rule documents, its public catalog and four leaderboard snapshots</p>
+<p class="sub">Team AmazeAmazeAmaze · written at match tick 2,101 (12:27 PM, Saturday 12 December) · updated at tick 3,066 (1:09 PM) · built from the server's rule documents, its public catalog and five leaderboard snapshots</p>
+
+<div class="card" style="border-left:5px solid var(--warn)">
+  <strong>Update at tick 3,066 (1:09 PM): what changed in 40 minutes</strong>
+  <table>
+    <tr><th>What</th><th>At tick 2,101</th><th>Now</th><th>Effect on the plan</th></tr>
+    <tr><td>Orbital compute</td><td>$433, 66% served</td><td>$175, 390% served</td><td><span class="tag bad">Drop it</span> Take the compute cluster off the pathfinder.</td></tr>
+    <tr><td>Beamed power</td><td>$462, 6% served</td><td>$389, 36% served</td><td><span class="tag good">Still the plan</span> Each satellite is now worth roughly 40% less than this page first said.</td></tr>
+    <tr><td>Power units flying</td><td>about 2 to 3</td><td>about 13 to 16 geostationary-equivalents</td><td>Room for about 23 to 29 more before the price reaches $290. At the current pace that is near tick 5,100, about 2:35 PM.</td></tr>
+    <tr><td>Debris, 51.6° low orbit</td><td>25 t, 100% risk</td><td>0.06 t, 38% risk</td><td><span class="tag info">New option</span> Two transmitters there, flown from Cornwall, earn about 80% of one geostationary unit per flight with no new pad and no transfer.</td></tr>
+    <tr><td>Debris, equatorial low orbit</td><td>48 t, 100% risk</td><td>83 t, 100% risk</td><td>The geostationary route passes through the dirtiest shell. Keep that stop short.</td></tr>
+    <tr><td>Debris, medium orbit</td><td>0.75 t, 1.3% risk</td><td>28 t, 62% risk</td><td>No longer a safe alternative.</td></tr>
+    <tr><td>Debris, geostationary</td><td>3.6 t, 5.6% risk</td><td>1.9 t, 3.5% risk</td><td>Still the safest orbit that earns.</td></tr>
+    <tr><td>Zero-g goods, rare metals</td><td>nothing sold</td><td>nothing sold</td><td>Still open. A reentry autopilot is now on sale for $9k, which covers the hardest piece.</td></tr>
+    <tr><td>The field</td><td>23 in orbit, 1 above the do-nothing baseline</td><td>33 in orbit, 4 above it</td><td>The leader has $39.9M and gains $16k per tick. Fifth place is the baseline itself, $4.16M.</td></tr>
+    <tr><td>Project submission</td><td>not known</td><td>ours is missing</td><td><span class="tag bad">Due before judging</span> The server wants a public GitHub repository, a one-minute demo video and notes of up to 2,000 characters.</td></tr>
+  </table>
+  <p class="note">"Geostationary-equivalents" because the server publishes total power sold, not where each unit sits. A low-orbit unit counts as about 0.4 of one.</p>
+</div>
 
 <div class="card tldr">
   <strong>The short version</strong>
   <ol>
     <li><strong>Two things decide the day:</strong> judges walk the floor at 3:00 PM and pick six finalists, and the sim ranks every company by net value when the match ends at about 6:00 PM.</li>
-    <li><strong>Launching has lost money for almost everyone.</strong> Of the 23 teams that have reached orbit, 22 are worth less than the $4.16M they would have by sitting still. The one exception is far ahead at $24M and still earning.</li>
-    <li><strong>Low Earth orbit is now a debris field.</strong> Every low-orbit shell shows 100% collision risk, and teams with hardware there are losing it.</li>
-    <li><strong>The money that is left:</strong> beamed solar power (6% of demand served), and two markets nobody has touched: goods made in zero gravity and rare metals, both paid per tonne landed on Earth.</li>
-    <li><strong>Our line:</strong> reach orbit today with a cheap pathfinder, then build a solar-power utility in geostationary orbit launched from an equatorial pad, then add the zero-g return loop. The Moon is the stretch goal.</li>
+    <li><strong>Launching has lost money for almost everyone.</strong> Of the 33 teams that have reached orbit, 29 are worth less than the $4.16M they would have by sitting still. The leader is far ahead at $40M and still earning.</li>
+    <li><strong>Debris decides where hardware survives.</strong> Equatorial and polar low orbits show 100% collision risk and medium orbit 62%. The 51.6° shell has cleared to 38%, and geostationary orbit sits at 3.5%.</li>
+    <li><strong>The money that is left:</strong> beamed solar power (36% of demand served and filling), and two markets nobody has touched: goods made in zero gravity and rare metals, both paid per tonne landed on Earth.</li>
+    <li><strong>Our line:</strong> reach orbit today with two power transmitters flown from Cornwall, then scale power in geostationary orbit from an equatorial pad, then add the zero-g return loop. The Moon is the stretch goal.</li>
   </ol>
 </div>
 
 <div class="grid g3">
-  <div class="stat"><b>$4.14M</b><span>our value, rank 33 of 61. We have not flown yet.</span></div>
-  <div class="stat"><b>7,979 ticks</b><span>left in the match, about 5.5 hours. 24 ticks pass each real minute.</span></div>
+  <div class="stat"><b>$4.14M</b><span>our value, rank 30 of 67. We have not flown yet.</span></div>
+  <div class="stat"><b>7,014 ticks</b><span>left in the match, about 4.9 hours. 24 ticks pass each real minute.</span></div>
   <div class="stat"><b>100 of 100</b><span>simulated ascents reach orbit in our local simulator. Not yet tried on the server.</span></div>
 </div>
 
@@ -117,37 +135,37 @@
 
 <h3>The clock</h3>
 <div class="timeline">
-  <div class="t-done" style="width:20.8%">played</div>
-  <div class="t-a" style="width:36.4%">build: 2 h 33 min</div>
+  <div class="t-done" style="width:30.4%">played</div>
+  <div class="t-a" style="width:26.3%">build: 1 h 50 min</div>
   <div class="t-b" style="width:21.4%">judging and talks</div>
-  <div class="t-c" style="width:21.4%">finals</div>
+  <div class="t-c" style="width:21.9%">finals</div>
 </div>
 <div class="marks">
-  <div style="width:20.8%">tick 0</div>
-  <div style="width:36.4%">now · tick 2,101</div>
-  <div style="width:21.4%">3:00 PM · ~5,770</div>
-  <div style="width:21.4%">4:30 PM · ~7,930 → end 10,080</div>
+  <div style="width:30.4%">tick 0</div>
+  <div style="width:26.3%">now · tick 3,066</div>
+  <div style="width:21.4%">3:00 PM · ~5,720</div>
+  <div style="width:21.9%">4:30 PM · ~7,880 → end 10,080</div>
 </div>
-<p class="note">Each tick is 8.64 simulated hours and 2.5 real seconds. A satellite earning $1,400 per tick earns about $34,000 per real minute, so an hour of delay on one satellite costs about $2M.</p>
+<p class="note">Each tick is 8.64 simulated hours and 2.5 real seconds. A satellite earning $1,200 per tick earns about $29,000 per real minute, so an hour of delay on one satellite costs about $1.7M.</p>
 
 <h2>2. What the sim lets you do</h2>
-<p class="lede">Seven ways to make money. Prices are live at tick 2,101. "Served" is how much of Earth's demand is being met: the more served, the lower the price.</p>
+<p class="lede">Seven ways to make money. Prices are live at tick 3,066. "Served" is how much of Earth's demand is being met: the more served, the lower the price.</p>
 <div class="card">
 <table>
   <tr><th>Engine</th><th>How it pays</th><th>Live market</th><th>What it takes</th><th>Verdict</th></tr>
   <tr>
     <td><strong>Orbital compute</strong></td>
     <td>$620 base per PFLOP-tick sold to Earth</td>
-    <td>$433 · 66% served<div class="bar"><i style="width:66%"></i></div><span class="note">Was $279 at 188% served 12 minutes earlier</span></td>
+    <td>$175 · 390% served<div class="bar"><i style="width:100%"></i></div><span class="note">Was $433 at 66% served at tick 2,101</span></td>
     <td>Compute cluster (2.4 t, $72k, draws 180 kW) plus solar arrays, a radiator and site software</td>
-    <td><span class="tag warn">Volatile</span> Best earner per tonne today. The leader appears to own about half of it.</td>
+    <td><span class="tag bad">Oversupplied</span> A new cluster would earn about $780 per tick and falling. Skip it.</td>
   </tr>
   <tr>
     <td><strong>Beamed solar power</strong></td>
     <td>$480 base per MWh beamed to Earth</td>
-    <td>$462 · 6% served<div class="bar"><i style="width:6%"></i></div></td>
+    <td>$389 · 36% served<div class="bar"><i style="width:36%"></i></div><span class="note">Was $462 at 6% served at tick 2,101</span></td>
     <td>Solar power transmitter (3.8 t, $68k, 420 kW). Output scales with orbit: low orbit 0.62, medium 0.88, geostationary 1.00</td>
-    <td><span class="tag good">Best steady income</span> Room for about 35 geostationary units before the price drops to $290.</td>
+    <td><span class="tag good">Best steady income</span> About 13 to 16 geostationary-equivalent units are selling now. Room for about 23 to 29 more before the price drops to $290 (it was about 35 at tick 2,101).</td>
   </tr>
   <tr>
     <td><strong>Zero-g manufacturing</strong></td>
@@ -173,16 +191,16 @@
   <tr>
     <td><strong>Services to other teams</strong></td>
     <td>Launch pads, dish time, power, shipyard berths, software licences</td>
-    <td>33 listings live</td>
+    <td>49 listings live</td>
     <td>Whatever you have already built</td>
     <td><span class="tag info">Buy, don't sell</span> Proven autopilots cost $12k. Useful as insurance.</td>
   </tr>
   <tr>
     <td><strong>Sealed-bid contracts</strong></td>
     <td>$225k to $1.25M each</td>
-    <td>Nine posted; every bid deadline has passed</td>
+    <td>Ten posted; every bid deadline has passed. One new tender appeared at tick 2,400 with a 150-tick bidding window</td>
     <td>—</td>
-    <td><span class="tag bad">Closed</span> Watch for new ones.</td>
+    <td><span class="tag bad">Closed</span> Watch for the next one. If they come every 2,400 ticks, that is near tick 4,800.</td>
   </tr>
 </table>
 </div>
@@ -190,9 +208,9 @@
 <h3>How big each market is</h3>
 <div class="card">
 <table>
-  <tr><th>Market</th><th class="num">Price now</th><th class="num">World sales per tick now</th><th class="num">World sales per tick if fully served</th></tr>
-  <tr><td>Orbital compute</td><td class="num">$433</td><td class="num">$28k</td><td class="num">$37k</td></tr>
-  <tr><td>Beamed solar power</td><td class="num">$462</td><td class="num">$3k</td><td class="num">$36k</td></tr>
+  <tr><th>Market</th><th class="num">Price now</th><th class="num">World sales per tick now</th><th class="num">World sales per tick at exactly 100% served</th></tr>
+  <tr><td>Orbital compute</td><td class="num">$175</td><td class="num">$69k</td><td class="num">$38k</td></tr>
+  <tr><td>Beamed solar power</td><td class="num">$389</td><td class="num">$18k</td><td class="num">$38k</td></tr>
   <tr><td>Zero-g manufacturing</td><td class="num">$175k per t (index)</td><td class="num">$0</td><td class="num">$10M</td></tr>
   <tr><td>Rare metals</td><td class="num">$105k per t (index)</td><td class="num">$0</td><td class="num">$12M</td></tr>
 </table>
@@ -215,13 +233,13 @@
 
 <h3>Where it is safe to put hardware</h3>
 <div class="grid g5">
-  <div class="card orbit r"><h4>Low orbit, 51.6°</h4><p><span class="tag bad">100% collision risk</span></p><p>25 t of debris. Our natural orbit from Cornwall.</p></div>
-  <div class="card orbit r"><h4>Other low orbits</h4><p><span class="tag bad">100% collision risk</span></p><p>48 to 129 t of debris: equatorial, polar and the 560 km free-flyer shell.</p></div>
-  <div class="card orbit g"><h4>Medium orbit</h4><p><span class="tag good">1.3% risk</span></p><p>0.75 t of debris. A 53° plane change away from every low orbit, so costly to reach.</p></div>
-  <div class="card orbit g"><h4>Geostationary</h4><p><span class="tag good">5.6% risk</span></p><p>3.6 t of debris. Full-strength power beaming and near-constant sunlight.</p></div>
-  <div class="card orbit g"><h4>Lunar Gateway</h4><p><span class="tag good">0.8% risk</span></p><p>0.7 t of debris. The staging point for the Moon.</p></div>
+  <div class="card orbit"><h4>Low orbit, 51.6°</h4><p><span class="tag warn">38% risk</span></p><p>0.06 t of debris, down from 25 t. Our natural orbit from Cornwall.</p></div>
+  <div class="card orbit r"><h4>Equatorial and polar low orbits</h4><p><span class="tag bad">100% collision risk</span></p><p>83 t and 57 t of debris. The 560 km free-flyer shell has cleared to 1 t and 10% risk.</p></div>
+  <div class="card orbit r"><h4>Medium orbit</h4><p><span class="tag bad">62% risk</span></p><p>28 t of debris, up from 0.75 t. Also a 53° plane change from every low orbit.</p></div>
+  <div class="card orbit g"><h4>Geostationary</h4><p><span class="tag good">3.5% risk</span></p><p>1.9 t of debris. Full-strength power beaming and near-constant sunlight.</p></div>
+  <div class="card orbit g"><h4>Lunar Gateway</h4><p><span class="tag good">0.4% risk</span></p><p>0.4 t of debris. The staging point for the Moon.</p></div>
 </div>
-<p class="note">Low orbit is still the only place a launch from Earth can go first. Treat it as a transit stop, not a home.</p>
+<p class="note">Figures at tick 3,066. Two low shells cleared between ticks 1,810 and 3,066 while two stayed dirty and medium orbit filled up. Check the live numbers before each launch.</p>
 
 <h2>4. Getting to orbit</h2>
 <div class="grid g2">
@@ -261,15 +279,15 @@
 
 <div class="card phase">
   <h3>Phase 1 · First orbit with a cheap pathfinder <span class="tag info">fly by 1:30 PM</span></h3>
-  <p>Launch the rocket we already own from Cornwall, carrying one small satellite with a solar power transmitter and a compute cluster on one bus (about 11 t, about $210k).</p>
+  <p>Launch the rocket we already own from Cornwall, carrying one satellite with two solar power transmitters and a radiator on one bus (about 11.6 t, about $200k). No compute cluster: that market is now oversupplied.</p>
   <ul>
     <li><strong>Why:</strong> it proves every step we need later (qualify, fuel, build, launch, deploy, site software, income) and measures what a transmitter really earns per tick.</li>
-    <li><strong>Why small:</strong> it goes to low orbit, so assume it will not last. Only put up what we can afford to lose.</li>
+    <li><strong>The risk:</strong> its orbit has cleared from 100% to 38% collision risk, which is better but not safe. Give it site software that dodges debris.</li>
     <li><strong>Bonus test:</strong> after the satellite is released, command the empty upper stage to transfer to a higher orbit. That checks the one assumption Phase 2 depends on, for free.</li>
   </ul>
   <dl class="kv">
-    <dt>Cost at risk</dt><dd>About $315k: propellant plus the satellite. We already own the rocket.</dd>
-    <dt>Income while alive</dt><dd>Roughly $1,300 to $2,300 per tick at today's prices.</dd>
+    <dt>Cost at risk</dt><dd>About $305k: propellant plus the satellite. We already own the rocket.</dd>
+    <dt>Income while alive</dt><dd>Roughly $950 to $1,150 per tick at today's price, about 80% of one geostationary unit.</dd>
     <dt>Also unlocks</dt><dd>The orbit milestone, and a credit line of $2.5M in place of $1.0M.</dd>
   </dl>
 </div>
@@ -278,15 +296,16 @@
   <h3>Phase 2 · A solar-power utility in geostationary orbit <span class="tag good">the main plan</span></h3>
   <p>Build a second launch pad near the equator and send one transmitter satellite per flight to geostationary orbit, where there is little debris, near-constant sunlight and full-strength beaming.</p>
   <ul>
-    <li><strong>The pad:</strong> Alcantara, Brazil (latitude −2.4°). $650k, ready in 12 ticks, and it counts toward our score as an asset.</li>
+    <li><strong>The pad:</strong> Alcantara, Brazil (latitude −2.4°). $650k, ready in 12 ticks, and it counts toward our score as an asset. A rival now rents its Alcantara pad for $3,800 per launch; whether we can build a rocket at a rented pad is unverified.</li>
     <li><strong>Each flight:</strong> a Starter Lifter carries a 6.8 to 7.8 t satellite (bus, transmitter and, if heat requires it, a radiator) to equatorial low orbit. The upper stage then uses its leftover propellant to carry it to geostationary orbit.</li>
     <li><strong>Does the rocket have the range?</strong> Our simulator says the upper stage has 4.1 to 4.4 km/s left with that payload. The transfer needs about 3.9 km/s.</li>
     <li><strong>Scale:</strong> our cash covers five or six of these. Each new one is paid for by the earlier ones within minutes.</li>
+    <li><strong>New at tick 3,066:</strong> the stop in equatorial low orbit is now in the dirtiest shell (83 t of debris). Start the transfer on the first tick after arrival.</li>
   </ul>
   <dl class="kv">
     <dt>Cost per satellite</dt><dd>About $535k all-in from Alcantara. About $150k to $160k of that is the satellite, which keeps its value in the score.</dd>
-    <dt>Income each</dt><dd>$1,300 to $1,600 per tick at today's price. Pays back in 300 to 400 ticks, about 15 minutes.</dd>
-    <dt>Worth by the end</dt><dd>See the table below. Four satellites flying by 2:30 PM would add roughly $20M to $30M if the price holds, and half that if it halves.</dd>
+    <dt>Income each</dt><dd>$1,100 to $1,400 per tick at today's price, and falling as others arrive. Pays back in 400 to 500 ticks, about 20 minutes.</dd>
+    <dt>Worth by the end</dt><dd>See the table below. Four satellites flying by 2:30 PM would add roughly $12M to $18M if the price settles near $275.</dd>
     <dt>New work needed</dt><dd>A transfer-time solver for the hop to geostationary orbit, and site software for the satellite (on sale for $8k, or we write it).</dd>
   </dl>
 </div>
@@ -297,7 +316,7 @@
   <ul>
     <li><strong>The recipe, per tick:</strong> 0.25 t refined rare earths, 0.2 t silicon and 0.8 t water ice make 0.45 t of biopharma worth $109k.</li>
     <li><strong>One cycle:</strong> a 13.5 t load of inputs ($175k) becomes 4.9 t of product in about 11 ticks, worth about $1.14M landed. After the launch that is roughly +$650k.</li>
-    <li><strong>What it needs:</strong> a shipyard-core station (about 9 t, $120k), a capsule with a heat shield and parachutes, reentry flight software, and our simulator extended to reentry.</li>
+    <li><strong>What it needs:</strong> a shipyard-core station (about 9 t, $120k), a capsule with a heat shield and parachutes, and reentry flight software. A reentry autopilot is now on sale for $9k, the only one listed.</li>
     <li><strong>When it wins:</strong> late. A power satellite launched after about tick 9,700 never pays back; a zero-g cycle pays in about 20 ticks.</li>
   </ul>
 </div>
@@ -315,12 +334,12 @@
 <h3>What one launch is worth, by when it flies</h3>
 <div class="card">
 <table>
-  <tr><th>What we launch</th><th class="num">Flies at tick 3,500</th><th class="num">Tick 6,000</th><th class="num">Tick 9,000</th><th>Depends on</th></tr>
-  <tr><td>Geostationary power satellite</td><td class="num">+$8.2M</td><td class="num">+$4.9M</td><td class="num">+$1.0M</td><td>Price holding near $460. Halve these if it halves.</td></tr>
+  <tr><th>What we launch</th><th class="num">Flies at tick 4,500</th><th class="num">Tick 6,000</th><th class="num">Tick 9,000</th><th>Depends on</th></tr>
+  <tr><td>Geostationary power satellite</td><td class="num">+$4.5M</td><td class="num">+$3.0M</td><td class="num">+$0.5M</td><td>Price sliding from $389 to about $275 as the market fills.</td></tr>
   <tr><td>Zero-g biopharma cycle</td><td class="num">+$0.65M</td><td class="num">+$0.65M</td><td class="num">+$0.65M</td><td>The reentry working. Repeatable as fast as we can launch.</td></tr>
-  <tr><td>Low-orbit satellite</td><td class="num" colspan="3" style="text-align:center">about +$1,300 to $2,300 per tick until debris kills it</td><td>How long it survives, which we do not know.</td></tr>
+  <tr><td>Two transmitters in 51.6° low orbit</td><td class="num" colspan="3" style="text-align:center">about 80% of the geostationary figures, for as long as it survives</td><td>Collision risk there is 38%. How that turns into losses is unknown.</td></tr>
 </table>
-<p class="note">My estimates, from the documented formulas and today's prices. None of these has been measured in the live sim yet.</p>
+<p class="note">My estimates, revised at tick 3,066 from the documented formulas and live prices. The first version of this table assumed $460 power and showed +$8.2M, +$4.9M and +$1.0M. None of these has been measured in the live sim yet.</p>
 </div>
 
 <h2>6. What I have not verified</h2>
@@ -330,13 +349,14 @@
   <li><strong>What a transmitter earns.</strong> The $1,300 to $1,600 figure comes from the published output formula. The pathfinder measures it.</li>
   <li><strong>How fast debris kills hardware,</strong> and whether geostationary orbit stays clean as others move there.</li>
   <li><strong>The rocket's build price and build time.</strong> The price is inferred from salvage value. The time is not published.</li>
-  <li><strong>That one bus can share power</strong> between a transmitter and a compute cluster.</li>
+  <li><strong>That one bus can carry two transmitters</strong> and keep them cool with one radiator.</li>
+  <li><strong>What a 38% collision risk means</strong> in hardware lost per tick. The server publishes the percentage, not the rule behind it.</li>
   <li><strong>Our ascent software on the real flight stand.</strong> The local simulator matches the published equations, but the rocket's exact dry mass is not published.</li>
 </ul>
 </div>
 
-<h2>7. The next two and a half hours</h2>
-<p class="lede">Judges asked to see live logs, local test runs, onboard flight code and agents running. Four tracks, one owner each.</p>
+<h2>7. The time left before judging</h2>
+<p class="lede">Judges asked to see live logs, local test runs, onboard flight code and agents running. Four tracks, one owner each. Before 3:00 PM someone also has to file the project submission: public repository, one-minute video, short notes.</p>
 <div class="grid g2">
   <div class="card"><h3 style="margin-top:0">Flight</h3><ul class="plain"><li>Qualify the ascent software on the stand, then fly the pathfinder.</li><li>Write the transfer-time solver for the hop to geostationary orbit.</li><li>Then extend the simulator to reentry.</li></ul></div>
   <div class="card"><h3 style="margin-top:0">Infrastructure</h3><ul class="plain"><li>A stream listener that saves every packet to a database. The server forgets everything after 16 ticks.</li><li>An action sender that never double-submits.</li><li>A status page the judges can read.</li></ul></div>
@@ -347,13 +367,13 @@
 <h2>8. Two leaks to stop</h2>
 <div class="card">
 <ul class="plain">
-  <li><strong>Snapshot fees: $18,521 so far.</strong> Something using our team token keeps pulling full state snapshots. One per 32 ticks is free; beyond that the server charges $6,000 per megabyte. It last happened before tick 1,820. A browser tab on the game console or a teammate's tool are the likely sources.</li>
-  <li><strong>A $2,000 charge between ticks 1,951 and 2,101.</strong> That is the price of one flight-stand run. Neither I nor the simulator build made one, so a teammate probably did. Worth asking what the result was.</li>
+  <li><strong>Snapshot fees: $18,546 so far.</strong> Something using our team token keeps pulling full state snapshots. One per 32 ticks is free; beyond that the server charges $6,000 per megabyte. It last happened before tick 1,820. A browser tab on the game console or a teammate's tool are the likely sources.</li>
+  <li><strong>Two $2,000 charges:</strong> one between ticks 1,951 and 2,101, another between 2,101 and 3,066. Each is the price of one flight-stand run. Neither I nor the simulator build made them, so a teammate probably did. Worth asking what the results were.</li>
 </ul>
 </div>
 
 <footer>
-Sources: the server's physics, action, protocol and flight-computer documents (v18.4); its public catalog, market and contract endpoints; leaderboard snapshots at ticks 725, 1,820, 1,951 and 2,101; our local ascent simulator. Other teams' cash and income are hidden, so their earnings are inferred from how their total value changes between snapshots.
+Sources: the server's physics, action, protocol and flight-computer documents (v18.4); its public catalog, market and contract endpoints; leaderboard snapshots at ticks 725, 1,820, 1,951, 2,101 and 3,066; our local ascent simulator. Other teams' cash and income are hidden, so their earnings are inferred from how their total value changes between snapshots.
 </footer>
 
 </main>
