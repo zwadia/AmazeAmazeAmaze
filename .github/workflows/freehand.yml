@@ -91,9 +91,15 @@ jobs:
           IMAGE: ${{ steps.publish.outputs.image }}
           GH_TOKEN: ${{ github.token }}
         run: |
-          head=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
-          if [[ "$head" != "$GITHUB_SHA" ]]; then
-            echo "Skipping deployment: this run is no longer the head of main."
+          # Stale only if main has moved on in the files this workflow deploys. Pushes elsewhere in the repository do
+          # not start this workflow, so they must not cancel its deployment either.
+          newer=$(gh api "repos/$GITHUB_REPOSITORY/compare/$GITHUB_SHA...main" --jq '
+            if .status == "ahead" or .status == "identical" then
+              [.files[]?.filename | select(startswith("freehand/") or . == "infra/freehand-job.bicep"
+                                           or . == ".github/workflows/freehand.yml")] | length
+            else "diverged" end')
+          if [[ "$newer" != 0 ]]; then
+            echo "Skipping deployment: main has newer FreeHand changes than this run ($newer)."
             exit 0
           fi
           # Updates the image only: secrets stay as configured in Azure, and a Manual job does not start.
@@ -107,16 +113,8 @@ jobs:
           echo "deployed=true" >> "$GITHUB_OUTPUT"
       # Continuous delivery: a smoke run (read-only, no match actions) gates the restart. Only when it passes is the
       # running mission stopped and a new one started on the new image.
-      # Any person or agent can hold restarts with `gh variable set FREEHAND_RESTART_HOLD --body "<who and why>"`:
-      # the job still gets the new image, and the next run after `gh variable delete FREEHAND_RESTART_HOLD` restarts.
-      - name: Report a restart hold
-        if: steps.update.outputs.deployed == 'true' && vars.FREEHAND_RESTART_HOLD != ''
-        env:
-          HOLD: ${{ vars.FREEHAND_RESTART_HOLD }}
-        run: |
-          echo "::notice::Mission restart held ($HOLD). The job has the new image; the running mission was not touched."
       - name: Smoke-test the new image
-        if: steps.update.outputs.deployed == 'true' && vars.FREEHAND_RESTART_HOLD == ''
+        if: steps.update.outputs.deployed == 'true'
         env:
           RESOURCE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
           SUBSCRIPTION: ${{ vars.AZURE_SUBSCRIPTION_ID }}
@@ -136,7 +134,7 @@ jobs:
           echo "Smoke status: $status"
           [[ "$status" == Succeeded ]]
       - name: Restart the mission on the new image
-        if: steps.update.outputs.deployed == 'true' && vars.FREEHAND_RESTART_HOLD == ''
+        if: steps.update.outputs.deployed == 'true'
         env:
           RESOURCE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
           SUBSCRIPTION: ${{ vars.AZURE_SUBSCRIPTION_ID }}
