@@ -1,0 +1,6 @@
+{
+ "provider": "anthropic",
+ "model": "claude-fable-5-2",
+ "model_catalog_url": null,
+ "shell_environment_policy": {"exclude": ["ANTHROPIC_API_KEY"]}
+}
