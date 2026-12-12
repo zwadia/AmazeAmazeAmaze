@@ -20,8 +20,10 @@ RUN pip install --no-cache-dir --require-hashes -r /tmp/requirements.lock \
 
 RUN useradd --uid 10001 --create-home --shell /bin/bash freehand \
  && install -d -o 10001 -g 10001 /home/freehand/work
-COPY run.sh mission.md strategy.txt config.json /opt/sol/
-RUN chmod 0755 /opt/sol/run.sh && chmod 0644 /opt/sol/mission.md /opt/sol/strategy.txt /opt/sol/config.json
+COPY run.sh mission_state.py mission.md strategy.txt config.json /opt/sol/
+RUN chmod 0755 /opt/sol/run.sh /opt/sol/mission_state.py \
+ && chmod 0644 /opt/sol/mission.md /opt/sol/strategy.txt /opt/sol/config.json \
+ && ln -s /opt/sol/mission_state.py /usr/local/bin/mission
 
 USER 10001:10001
 ENV HOME=/home/freehand \

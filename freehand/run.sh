@@ -6,6 +6,7 @@
 set -euo pipefail
 
 : "${SPACERACE_API_URL:?}" "${SPACERACE_API_TOKEN:?}" "${ANTHROPIC_API_KEY:?}" "${AZURE_CLIENT_ID:?}"
+: "${MISSION_STATE_URL:?}"
 mkdir -p "$FREEHAND_HOME" && cp -n /opt/sol/config.json "$FREEHAND_HOME/config.json"
 
 azure_login() {
@@ -43,6 +44,7 @@ smoke() {
   check "hack-rg read" az group show --resource-group hack-rg --subscription SOP1 --query properties.provisioningState -o tsv
   check "hack-rg resource list" resource_count
   check "match whoami (read-only GET)" match_whoami
+  check "durable mission state store" env MISSION_ID=smoke mission probe
   if [ "$failed" = 0 ]; then echo "SMOKE OK"; else echo "SMOKE FAILED"; exit 1; fi
 }
 
@@ -50,7 +52,22 @@ case "${1:-mission}" in
   smoke) smoke ;;
   mission)
     azure_login
+    # Durable state first: what earlier executions stored becomes the end of this one's prompt.
+    mission restore
     cp /opt/sol/strategy.txt /opt/sol/mission.md .
-    exec freehand -p - --provider anthropic < /opt/sol/mission.md ;;
+    prompt=$(mktemp)
+    { cat /opt/sol/mission.md; echo; mission status; } > "$prompt"
+    mission sync-loop &
+    sync=$!
+    freehand -p - --provider anthropic < "$prompt" &
+    agent=$!
+    # A stop (deploy, manual) reaches this script as SIGTERM: pass it on, then store the final state.
+    trap 'kill -TERM "$agent" 2>/dev/null' TERM INT
+    status=0
+    wait "$agent" || status=$?
+    if kill -0 "$agent" 2>/dev/null; then wait "$agent" || status=$?; fi
+    kill "$sync" 2>/dev/null || true
+    mission sync || true
+    exit "$status" ;;
   *) echo "usage: run.sh [mission|smoke]" >&2; exit 2 ;;
 esac

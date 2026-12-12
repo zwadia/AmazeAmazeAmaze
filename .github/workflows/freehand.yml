@@ -5,6 +5,7 @@ on:
     paths:
       - 'freehand/**'
       - 'infra/freehand-job.bicep'
+      - 'infra/freehand-state.bicep'
       - '.github/workflows/freehand.yml'
   push:
     branches: [main]
@@ -30,10 +31,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Check entrypoint and job template
+      - name: Check entrypoint, durable state and templates
         run: |
           bash -n freehand/run.sh
+          python3 -m unittest freehand/test_mission_state.py
           bicep build infra/freehand-job.bicep --stdout > /dev/null
+          bicep build infra/freehand-state.bicep --stdout > /dev/null
       - name: Build image without credentials
         run: docker build --platform linux/amd64 --pull --tag freehand:ci freehand
       - name: Check the image runs as non-root with the pinned FreeHand

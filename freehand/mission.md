@@ -14,8 +14,8 @@ the live server before you spend money, and adapt when the live state disagrees.
 - API: `$SPACERACE_API_URL` with header `Authorization: Bearer $SPACERACE_API_TOKEN`. Read `$SPACERACE_API_URL/docs`
   and the ICDs it links before your first action.
 - Prefer the free company stream and free endpoints; avoid paid state snapshots.
-- Every `POST /v1/company/actions` batch carries a unique, descriptive `idempotency_key`. Confirm outcomes from the
-  `action_receipt` on the stream before building on them.
+- Send every action batch with `mission act` (see "You will be restarted"), never with your own `POST
+  /v1/company/actions`. Confirm outcomes from the `action_receipt` on the stream before building on them.
 - Never call `POST /v1/register`. Never print, log or store the API token or any other credential.
 - Run paid qualification (HITL test stands) only after local checks pass.
 
@@ -30,6 +30,27 @@ You are signed in to Azure with the managed identity `sol-aaa-freehand` (Contrib
 - Do not modify, restart or delete the telemetry stack: `sol-aaa-ground`, `sol-aaa-cae`, `sol-aaa-12221ecb-pg2`,
   `solaaa12221ecb`, `sol-aaa-runtime`, `sol-aaa-github-main`, `sol-aaa-vnet`, the private DNS zone, `sol-aaa-db-init`,
   or this job `sol-aaa-freehand`. Do not create role assignments, Key Vaults or public endpoints.
+
+## You will be restarted
+
+This job is stopped and started again on every deploy, without warning. The next run is a fresh process: it keeps
+nothing from this one except what is in durable storage. What earlier runs stored is at the end of this message,
+under "Stored state". The `mission` command is how you keep your successor (and yourself) at a known boundary:
+
+- `mission act <idempotency_key> <actions.json>` sends the batch `{"idempotency_key": ..., "actions": [...]}` to
+  `POST /v1/company/actions`. The file holds the actions list. The batch is stored before it is sent and the
+  server's response after, so a restart can never lose track of an action. Keys are unique and descriptive. If an
+  outcome is unknown, check the live state, then run the same command with the same key: the server deduplicates.
+- `mission checkpoint` reads a note from standard input and stores it. Write one after every completed step and at
+  least every 10 minutes, for a successor who knows nothing: what exists (ids), what is in flight and under which
+  key, what you learned that the strategy does not say, and the exact next step.
+- `mission status` prints the stored checkpoint, the batches sent and the receipts recorded.
+- Receipts from the company stream are recorded for you every 15 seconds. Files in your working directory are
+  stored every minute (files over 2 MB and `.venv`, `node_modules`, `.git` are not): keep your tools and notes there.
+
+When "Stored state" is not empty you are resuming. Do not repeat finished steps. First reconcile every batch marked
+"NO RESPONSE RECORDED" against the live state, then continue from the checkpoint's next step. The strategy file may
+have changed since the checkpoint was written; where they disagree, the strategy wins.
 
 ## Your scope
 

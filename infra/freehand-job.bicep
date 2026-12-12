@@ -9,6 +9,8 @@ param registryServer string = 'solaaa12221ecb.azurecr.io'
 @description('Full registry image reference pinned by digest.')
 param image string
 param spaceRaceApiUrl string = 'https://space-race.durableintel.com'
+@description('Blob container URL for durable mission state: the stateUrl output of freehand-state.bicep.')
+param missionStateUrl string = 'https://solaaafh12221ecb.blob.${environment().suffixes.storage}/mission-state'
 @secure()
 @minLength(1)
 param anthropicApiKey string
@@ -101,6 +103,10 @@ resource job 'Microsoft.App/jobs@2025-01-01' = {
             {
               name: 'AZURE_CLIENT_ID'
               value: identity.properties.clientId
+            }
+            {
+              name: 'MISSION_STATE_URL'
+              value: missionStateUrl
             }
           ]
         }

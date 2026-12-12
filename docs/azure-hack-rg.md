@@ -109,7 +109,8 @@ To retire the worker, list the locks with `az lock list -g hack-rg -o table`, th
 | Resource | Type | Purpose |
 | --- | --- | --- |
 | `sol-aaa-freehand` | Container Apps Job (manual trigger) in `sol-aaa-cae` | Runs the FreeHand agent on `freehand/mission.md`. Updating it does not start an execution by itself; CI restarts the mission (see below). |
-| `sol-aaa-freehand` | User-assigned managed identity | The job's Azure identity: Contributor on `hack-rg`, AcrPull on `solaaa12221ecb` |
+| `sol-aaa-freehand` | User-assigned managed identity | The job's Azure identity: Contributor on `hack-rg`, AcrPull on `solaaa12221ecb`, Storage Blob Data Contributor on `solaaafh12221ecb` |
+| `solaaafh12221ecb` | Storage account (`infra/freehand-state.bicep`), container `mission-state`, Entra auth only | Durable mission state, one folder per mission: the action ledger and receipts (`ledger.jsonl`), the agent's checkpoint (`checkpoint.md`), the stream cursor and its work files (`work.tgz`). A new execution restores it and resumes from it. |
 
 The job's two secrets (`anthropic-api-key`, `spacerace-api-token`) were set once through Azure. On every green push to `main` that touches `freehand/**` (and on a manual run of the workflow), CI (`.github/workflows/freehand.yml`) points the job at the new image, runs a read-only smoke execution, and only if it passes stops the running mission and starts a new one. Only the default mission is restarted; executions started with their own command or arguments are never stopped. It never sends secret values. It signs in as `sol-aaa-github-main`, which holds Container Apps Jobs Contributor on the job and Managed Identity Operator on the `sol-aaa-freehand` identity. Its federated credentials accept both GitHub subject formats for `main`: `repo:zwadia/AmazeAmazeAmaze:ref:refs/heads/main` and the ID-based `repo:zwadia@207924/AmazeAmazeAmaze@1494266687:ref:refs/heads/main` that this repository's tokens carry.
 
