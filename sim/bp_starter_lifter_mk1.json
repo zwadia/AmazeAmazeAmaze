@@ -1,0 +1,17 @@
+{
+ "_source": "GET /v1/company/telemetry (compact) blueprints.bp_starter_lifter_mk1, tick 1639",
+ "id": "bp_starter_lifter_mk1",
+ "name": "Starter Lifter Mk-I",
+ "dry_mass_t": 47.443297658862875,
+ "propellant_capacity_t": 520.0,
+ "cargo_capacity_t": 13.5,
+ "fairing": {"diameter_m": 4.8, "length_m": 12.5, "mass_t": 1.6153846153846154, "max_q_pa": 54000.0},
+ "stages": [
+  {"name": "Booster-S1", "propellant": "methalox", "propellant_mass_t": 410.0, "engine_count": 9,
+   "thrust_per_engine_kn": 890.0, "nozzle_expansion_ratio": 16.0, "reusable": true,
+   "dry_mass_t": 31.62721739130435},
+  {"name": "Upper-S2", "propellant": "hydrolox", "propellant_mass_t": 110.0, "engine_count": 2,
+   "thrust_per_engine_kn": 580.0, "nozzle_expansion_ratio": 78.0, "reusable": false,
+   "dry_mass_t": 9.988695652173911}
+ ]
+}

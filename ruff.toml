@@ -1,0 +1,7 @@
+line-length = 120
+# Flight-VM controllers use these as bare builtins (see /docs/flight-vm).
+builtins = ["fabs", "sqrt", "sin", "cos", "tan", "asin", "acos", "atan", "atan2", "hypot",
+            "exp", "log", "log10", "floor", "ceil", "radians", "degrees", "clamp", "isnan", "isinf"]
+
+[lint]
+select = ["E", "F", "W", "B"]
