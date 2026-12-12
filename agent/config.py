@@ -87,6 +87,41 @@ DEFAULTS = {
     "mission_ranking_files": ["decision/ranked_missions.json", "logistics/ranked_missions.json",
                               "agent/mission_ranking.json"],
     "max_actions_per_batch": 64,
+    # One controller at a time: in live mode, hold while receipts show actions this agent did not
+    # send in the last N ticks (a teammate or another agent is flying the company).
+    "allow_shared_control": False,
+    "shared_control_window_ticks": 60,
+    # Never fly empty: an Earth launch must carry a kit or cargo.
+    "require_payload_on_earth_launch": True,
+    # --- strategy v4: mission ranking (assumptions, shown to the strategist) ---
+    "target_orbit": "leo_return",
+    "launch_azimuth_deg": 77.0,
+    # Hold a launch if the target orbit holds more debris than this (team judgment, not a game rule).
+    "debris_hold_above_t": 1.0,
+    "rocket_payload_limit_t": 13.5,
+    # Rocket plus propellant: spent on every flight and never recovered. From receipts at
+    # ticks 4,445 to 4,508: rocket $175,198, propellant $103,712 and $109,105.
+    "flight_cost_not_recovered_usd": 285_000,
+    # Ticks from deciding to earning. Receipts show a rocket is built at once and a flight takes
+    # about 20 ticks from order to deployment; this agent needs about five wakes for the steps.
+    "mission_lead_ticks": 150,
+    "mission_survival_chance": 0.7,
+    # Average future price as a fraction of today's: both markets have been falling all afternoon.
+    "future_price_factor": 0.6,
+    "satellite_missions": [
+        {"name": "compute_satellite", "market": "orbital_compute", "units_per_tick": 4.5, "unit": "PFLOP",
+         "frame": "frame_orbital",
+         "modules": ["compute_cluster", "solar_array", "solar_array", "solar_array", "battery_bank",
+                     "radiator", "radiator"],
+         "payload_t": 11.95, "satellite_cost_usd": 205_000},
+        {"name": "power_satellite", "market": "beamed_energy", "units_per_tick": 1.5, "unit": "MWh",
+         "frame": "frame_orbital",
+         "modules": ["solar_power_transmitter", "battery_bank", "radiator"],
+         "payload_t": 9.8, "satellite_cost_usd": 140_000},
+    ],
+    # Zero-g factory flight (gated on reentry_qualified): capsule rides up with the inputs.
+    "zero_g_capsule_t": 6.0,
+    "zero_g_return_limit_t": 14.0,
     "max_source_bytes": 24_576,
 }
 

@@ -118,7 +118,7 @@ class TestRefusals(GuardCase):
 
     def test_earth_launch_rate_limit(self):
         launch = {"kind": "launch_transit", "assembly_id": "asm_rocket_2", "destination_node": "leo_return",
-                  "launch_azimuth_deg": 77}
+                  "launch_azimuth_deg": 77, "kits": ["compute_sat_1"]}
         s = self.sender()
         self.assertTrue(s.submit([launch], "1", 1, 1)["accepted"])
         self.assertTrue(s.submit([launch], "2", 2, 1)["accepted"])
@@ -129,6 +129,14 @@ class TestRefusals(GuardCase):
         self.assertFalse(self.sender().submit([launch] * 3, "x", 4, 1)["accepted"])
         self.store.set_kv("company", company(tick=4000 + 601))
         self.assertTrue(self.sender().submit([launch], "later", 5, 1)["accepted"])
+
+    def test_never_fly_empty(self):
+        base = {"kind": "launch_transit", "assembly_id": "asm_rocket_2", "destination_node": "leo_return",
+                "launch_azimuth_deg": 77}
+        self.refused([base], "never fly empty")
+        self.refused([dict(base, kits=[], cargo={})], "never fly empty")
+        self.assertTrue(self.sender().submit([dict(base, kits=["compute_sat_1"])], "kit", 1, 1)["accepted"])
+        self.assertTrue(self.sender().submit([dict(base, cargo={"lox": 5.0})], "cargo", 2, 1)["accepted"])
 
     def test_orbital_transfer_is_not_an_earth_launch(self):
         self.store.set_kv("company", company(weather="scrub"))
@@ -223,6 +231,46 @@ class TestSending(GuardCase):
         self.assertEqual(out["status"], "transport_error")
         self.assertEqual(len(self.api.calls), 3)
         self.assertEqual(len({body["idempotency_key"] for _, body in self.api.calls}), 1)
+
+
+class TestSharedControl(GuardCase):
+    ACTION = [{"kind": "set_policy", "assembly_id": "a", "enabled": True}]
+
+    def receipt(self, seq, tick):
+        self.store.save_packet("e", {"seq": seq, "tick": tick, "kind": "action_receipt",
+                                     "data": {"ok": True, "summary": "built something"}})
+
+    def test_live_holds_while_another_controller_is_active(self):
+        self.receipt(1, 3990)  # inside the 60-tick window before tick 4000, and not ours
+        out = self.sender(live=True).submit(self.ACTION, "x", 1, 1)
+        self.assertFalse(out["accepted"])
+        self.assertIn("another controller", out["refusals"][0])
+        self.assertEqual(self.api.calls, [])
+        self.assertTrue(self.sender(live=True).guard_state()["holding_for_other_controller"])
+
+    def test_resumes_after_a_quiet_window(self):
+        self.receipt(1, 3900)  # 100 ticks ago: outside the window
+        self.assertTrue(self.sender(live=True).submit(self.ACTION, "x", 1, 1)["accepted"])
+
+    def test_own_receipts_do_not_trigger_the_hold(self):
+        s = self.sender(live=True)
+        self.assertTrue(s.submit(self.ACTION, "x", 1, 1)["accepted"])
+        self.receipt(1, 4001)  # the receipt for the action this agent just sent
+        self.store.set_kv("company", company(tick=4002))
+        self.assertTrue(s.submit(self.ACTION, "y", 2, 1)["accepted"])
+        self.receipt(2, 4003)
+        self.receipt(3, 4003)  # one more receipt than this agent sent: someone else is acting
+        self.store.set_kv("company", company(tick=4004))
+        self.assertFalse(s.submit(self.ACTION, "z", 3, 1)["accepted"])
+
+    def test_override_and_dry_run(self):
+        self.receipt(1, 3990)
+        out = self.sender(live=False).submit(self.ACTION, "x", 2, 1)
+        self.assertEqual(out["status"], "logged", "dry run still shows what it would do")
+        state = self.sender(live=False).guard_state()
+        self.assertEqual(state["other_controller_actions_in_window"], 1)
+        self.assertFalse(state["holding_for_other_controller"], "only live mode holds")
+        self.assertTrue(self.sender(live=True, allow_shared_control=True).submit(self.ACTION, "x", 1, 1)["accepted"])
 
 
 class TestKeys(unittest.TestCase):
@@ -380,10 +428,97 @@ class TestPlumbing(unittest.TestCase):
                  "orbits": {"leo_return": {"collision_risk_pct": 86.0}},
                  "company": {"home_weather": {"clearance": "clear"},
                              "assemblies": [{"assembly_id": "a", "health": 0.18, "has_fault": True}]}}
+        state["orbits"] = {"leo_return": {"collision_risk_pct": 86.0, "debris_t": 0.01},
+                           "sso_polar": {"collision_risk_pct": 100.0, "debris_t": 126.0}}
         r = launch_rule_readings(state)
         self.assertEqual(r["payback_limit_ticks"], 1500)
-        self.assertEqual(r["markets_over_200pct"], ["orbital_compute"])
+        self.assertEqual((r["target_orbit"], r["target_orbit_debris_t"], r["target_orbit_clean"]),
+                         ("leo_return", 0.01, True))
+        self.assertEqual(r["debris_t_by_orbit"]["sso_polar"], 126.0)
+        self.assertNotIn("markets_over_200pct", r, "the crowding rule was dropped in strategy v4")
         self.assertEqual(r["assemblies_needing_attention"], ["a"])
+        state["orbits"]["leo_return"]["debris_t"] = 13.8
+        self.assertFalse(launch_rule_readings(state)["target_orbit_clean"])
+
+
+class TestMissionRanking(unittest.TestCase):
+    def state(self, ticks_left=5800, compute=97.0, power=192.0, cash=3_877_747.0):
+        return {"clock": {"ticks_left": ticks_left},
+                "markets": {"orbital_compute": {"price": compute}, "beamed_energy": {"price": power}},
+                "home_prices_per_t": {"refined_rare": 58500, "silicon": 1584, "water_ice": 105,
+                                      "zero_g_biopharma": 241800},
+                "company": {"cash": cash}}
+
+    def rank(self, cfg_over=None, **kw):
+        from agent.world import mission_ranking
+        cfg = dict(C.load_config(), flight_cost_not_recovered_usd=300_000, mission_lead_ticks=300)
+        return mission_ranking(self.state(**kw), dict(cfg, **(cfg_over or {})))
+
+    def test_formula_and_order(self):
+        r = self.rank()
+        names = [c["mission"] for c in r["ranked"]]
+        self.assertEqual(names, ["compute_satellite", "power_satellite"])
+        compute = r["ranked"][0]
+        self.assertEqual(compute["income_per_tick_now"], round(4.5 * 97.0))
+        self.assertEqual(compute["payback_ticks"], round(300_000 / (4.5 * 97.0)))
+        # income x ticks earning x price factor x survival - flight cost not recovered
+        expected = 4.5 * 97.0 * (5800 - 300) * 0.6 * 0.7 - 300_000
+        self.assertEqual(compute["expected_added_value_usd"], round(expected))
+        self.assertEqual(compute["modules"].count("solar_array"), 3)
+        self.assertIn("team decision engine", r["source"])
+
+    def test_zero_g_is_gated_then_ranked(self):
+        r = self.rank()
+        blocked = {c["mission"]: c for c in r["blocked"]}
+        self.assertIn("zero_g_factory_flight", blocked)
+        self.assertTrue(any("not yet qualified" in b for b in blocked["zero_g_factory_flight"]["blockers"]))
+        self.assertEqual(blocked["zero_g_factory_flight"]["inputs_t"], 7.5)
+        r = self.rank({"reentry_qualified": True})
+        self.assertIn("zero_g_factory_flight", [c["mission"] for c in r["ranked"]])
+
+    def test_payback_rule_blocks_late_or_cheap_missions(self):
+        r = self.rank(ticks_left=3000)  # limit 750 ticks: compute pays back in 687, power in 1,042
+        self.assertEqual([c["mission"] for c in r["ranked"]], ["compute_satellite"])
+        power = [c for c in r["blocked"] if c["mission"] == "power_satellite"][0]
+        self.assertTrue(any("payback rule" in b for b in power["blockers"]))
+        r = self.rank(compute=20.0)  # price collapse: 90 dollars per tick never pays back
+        self.assertNotIn("compute_satellite", [c["mission"] for c in r["ranked"]])
+
+    def test_cash_floor_blocks(self):
+        r = self.rank(cash=2_900_000.0)  # 2.9M - 505k outlay is under the 2.5M floor
+        compute = [c for c in r["blocked"] if c["mission"] == "compute_satellite"][0]
+        self.assertTrue(any("floor" in b for b in compute["blockers"]))
+
+    def test_no_data_no_ranking(self):
+        from agent.world import mission_ranking
+        self.assertIsNone(mission_ranking({"clock": {}, "markets": {}, "company": {}}, C.load_config()))
+
+
+class TestWear(unittest.TestCase):
+    def test_health_slope_and_event_counts(self):
+        from agent.world import wear_summary
+        with tempfile.TemporaryDirectory() as d:
+            store = Store(Path(d) / "t.db")
+            for i, health in enumerate((1.0, 0.99, 0.98)):
+                store.save_packet("e", {"seq": i + 1, "tick": 100 + i, "kind": "telemetry_pulse",
+                                        "data": {"assemblies": [{"assembly_id": "sat1", "node_id": "leo_return",
+                                                                 "health": health, "bus_temp_k": 300.0}]}})
+            store.save_packet("e", {"seq": 10, "tick": 101, "kind": "event",
+                                    "data": {"message": "Conjunction avoided at leo_return: sat1 evaded 7.9 km/s pass"}})
+            store.save_packet("e", {"seq": 11, "tick": 102, "kind": "event",
+                                    "data": {"message": "Debris strike at leo_return: sat1 took 3% damage"}})
+            w = wear_summary(store)
+            self.assertEqual(w["assemblies"][0]["health_change_per_tick"], -0.01)
+            self.assertEqual((w["conjunctions_dodged"], w["debris_or_collision_events"]), (1, 1))
+            # A server rollback replays earlier ticks: only the replay counts.
+            for i, health in enumerate((0.97, 0.969)):
+                store.save_packet("e", {"seq": 20 + i, "tick": 90 + i, "kind": "telemetry_pulse",
+                                        "data": {"assemblies": [{"assembly_id": "sat1", "node_id": "leo_return",
+                                                                 "health": health}]}})
+            w = wear_summary(store)
+            self.assertEqual((w["assemblies"][0]["first_tick"], w["assemblies"][0]["ticks_observed"]), (90, 1))
+            self.assertEqual(w["assemblies"][0]["health_change_per_tick"], -0.001)
+            store.conn.close()
 
 
 if __name__ == "__main__":

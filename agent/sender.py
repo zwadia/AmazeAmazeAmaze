@@ -66,11 +66,29 @@ class GuardedSender:
             "SELECT COUNT(*) FROM stand_runs WHERE mode=? AND status IN ('completed','unknown','logged')",
             (self.mode,), default=0))
 
+    def foreign_actions(self, tick):
+        """Action receipts in the recent window that this agent did not send.
+
+        Receipts carry no idempotency key, so this compares counts: receipts
+        recorded in the window against actions this agent queued live in it.
+        """
+        since = (tick or 0) - self.cfg["shared_control_window_ticks"]
+        receipts = int(self.store.scalar(
+            "SELECT COUNT(*) FROM packets WHERE kind='action_receipt' AND tick>=?", (since,), default=0))
+        rows = self.store.query("SELECT actions FROM ledger WHERE mode='live' AND status='queued' AND tick>=?",
+                                (since - 5,))
+        ours = sum(len(json.loads(r["actions"]) or []) for r in rows if r["actions"])
+        return max(0, receipts - ours)
+
     def guard_state(self):
         company = self.company()
         tick = company.get("tick")
+        foreign = self.foreign_actions(tick)
         return {
             "mode": self.mode,
+            "other_controller_actions_in_window": foreign,
+            "shared_control_window_ticks": self.cfg["shared_control_window_ticks"],
+            "holding_for_other_controller": bool(foreign and self.live and not self.cfg["allow_shared_control"]),
             "kill_switch_present": self.stopped(),
             "cash": company.get("cash"),
             "cash_floor_usd": self.cfg["cash_floor_usd"],
@@ -124,6 +142,13 @@ class GuardedSender:
         nodes = {a.get("assembly_id"): a.get("node_id") for a in company.get("assemblies") or []}
         if cash is None:
             return [], ["no company telemetry recorded yet; cannot check the cash floor"], meta
+        if self.live and not cfg["allow_shared_control"]:
+            foreign = self.foreign_actions(tick)
+            if foreign:
+                return [], [f"another controller sent {foreign} action(s) for this company in the last "
+                            f"{cfg['shared_control_window_ticks']} ticks; this agent holds so that two controllers "
+                            "do not fight over the same hardware. It resumes after a quiet window, or when the "
+                            "team sets allow_shared_control"], meta
 
         prepared, spot_buy_total = [], 0.0
         for i, raw in enumerate(actions):
@@ -163,6 +188,9 @@ class GuardedSender:
                 if from_earth:
                     if weather != "clear":
                         refusals.append(f"action {i}: home weather is '{weather}', Earth launches need 'clear'")
+                        continue
+                    if cfg["require_payload_on_earth_launch"] and not (action.get("kits") or action.get("cargo")):
+                        refusals.append(f"action {i}: an Earth launch must carry a kit or cargo; never fly empty")
                         continue
                     meta["earth_launches"] += 1
 

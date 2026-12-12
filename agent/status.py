@@ -18,8 +18,8 @@ def collect_status(store, sender, cfg):
     for row in ledger:
         row["actions"] = json.loads(row["actions"]) if row["actions"] else []
         row["refusals"] = json.loads(row["refusals"]) if row["refusals"] else []
-    receipts = store.query("SELECT tick, kind, data FROM packets WHERE kind != 'telemetry_pulse' "
-                           "ORDER BY tick DESC, seq DESC LIMIT 20")
+    receipts = store.query("SELECT tick, kind, data FROM packets WHERE kind NOT IN "
+                           "('telemetry_pulse', 'assay_discovery') ORDER BY rowid DESC LIMIT 20")
     for row in receipts:
         row["data"] = json.loads(row["data"]) if row["data"] else None
     wakes = store.query("SELECT COUNT(*) AS n, SUM(cost_usd) AS cost, SUM(input_tokens) AS input, "
@@ -58,8 +58,27 @@ def render(status):
         f"<td>{e(', '.join(a.get('kind', '?') for a in l['actions']))}<br><span class=m>{e(l['reason'] or '')}</span>"
         f"{'<br><span class=x>' + e('; '.join(str(r) for r in l['refusals'])) + '</span>' if l['refusals'] else ''}</td></tr>"
         for l in status["ledger"]) or "<tr><td colspan=4>nothing submitted yet</td></tr>"
-    risks = " · ".join(f"{k} {v}%" for k, v in (rules.get("collision_risk_pct") or {}).items())
-    served = " · ".join(f"{k} {v}%" for k, v in (rules.get("served_pct") or {}).items())
+    risks = " · ".join(f"{k} {v}%" for k, v in (rules.get("collision_risk_pct_info_only") or {}).items())
+    served = " · ".join(f"{k} {v}%" for k, v in (rules.get("served_pct_info_only") or {}).items())
+    debris = " · ".join(f"{k} {v} t" for k, v in (rules.get("debris_t_by_orbit") or {}).items())
+    ranking = state.get("mission_ranking") or {}
+    assume = ranking.get("assumptions") or {}
+
+    def mission_row(c, place):
+        blockers = c.get("blockers") or []
+        status_cell = (f"<span class='tag refused'>blocked</span><br><span class=x>{e('; '.join(blockers))}</span>"
+                       if blockers else f"<span class='tag queued'>rank {place}</span>")
+        income = c.get("income_per_tick_now")
+        income_cell = f"${income:,}" if income is not None else f"margin {_money(c.get('gross_margin_usd'))} per flight"
+        return (f"<tr><td><b>{e(c['mission'])}</b><br><span class=m>{c.get('payload_t')} t · outlay "
+                f"{_money(c.get('cash_outlay_usd'))}</span></td><td class=n>{income_cell}</td>"
+                f"<td class=n>{c.get('payback_ticks') if c.get('payback_ticks') is not None else '—'}</td>"
+                f"<td class=n>{_money(c.get('expected_added_value_usd'))}</td><td>{status_cell}</td></tr>")
+
+    rows_rank = "".join(mission_row(c, i + 1) for i, c in enumerate(ranking.get("ranked") or [])) \
+        + "".join(mission_row(c, None) for c in ranking.get("blocked") or []) \
+        or "<tr><td colspan=5>waiting for market data</td></tr>"
+    wear = state.get("hardware_wear") or {}
     wakes = agent["wakes"]
     hours = max(((wakes.get("last") or 0) - (wakes.get("first") or 0)) / 3600, 1e-9)
     cost_line = (f"{wakes['n']} wakes · ${wakes['cost'] or 0:.2f} of Claude usage"
@@ -82,7 +101,9 @@ th{{color:#a2a8b3;font-size:12px;text-transform:uppercase;letter-spacing:.04em}}
 <h1>AmazeAmazeAmaze · autonomous strategist</h1>
 <p class=m><span class=mode>{'LIVE' if live else 'DRY RUN'}</span> &nbsp; {e(agent['model'])} at {e(agent['effort'])} effort ·
 {agent['packets_recorded']:,} stream packets recorded · {e(cost_line)} · page generated {agent['generated_at']}
-{' · <b style="color:#f08678">KILL SWITCH ON</b>' if agent['kill_switch_present'] else ''}</p>
+{' · <b style="color:#f08678">KILL SWITCH ON</b>' if agent['kill_switch_present'] else ''}
+{' · <b style="color:#e3ae52">HOLDING: another controller is flying (' + str(guard.get('other_controller_actions_in_window')) + ' of its actions in the last ' + str(guard.get('shared_control_window_ticks')) + ' ticks)</b>' if guard.get('holding_for_other_controller') else ''}
+{' · another controller sent ' + str(guard.get('other_controller_actions_in_window')) + ' actions in the last ' + str(guard.get('shared_control_window_ticks')) + ' ticks' if guard.get('other_controller_actions_in_window') and not guard.get('holding_for_other_controller') else ''}</p>
 <div class=grid>
 <div class=card><b>{clock.get('tick', '—')}</b><span class=m>tick · {clock.get('ticks_left', '—')} left</span></div>
 <div class=card><b>{_money(company.get('cash'))}</b><span class=m>cash · floor {_money(guard.get('cash_floor_usd'))}</span></div>
@@ -91,13 +112,23 @@ th{{color:#a2a8b3;font-size:12px;text-transform:uppercase;letter-spacing:.04em}}
 </div>
 <h2>Assemblies</h2>
 <table><tr><th>Assembly</th><th>Node</th><th>Health</th><th>Fuel t</th><th>Bus K</th><th>State</th></tr>{rows_asm}</table>
+<h2>Mission ranking, recomputed from live prices</h2>
+<table><tr><th>Mission</th><th>Income per tick now</th><th>Payback ticks</th><th>Expected added value</th><th>Status</th></tr>{rows_rank}</table>
+<p class=m>{e(str(ranking.get('source') or ''))}. Assumes {assume.get('lead_ticks_to_first_income')} ticks to first income,
+{assume.get('survival_chance')} survival chance, future prices at {assume.get('future_price_factor')} of today's, and
+{_money(assume.get('flight_cost_not_recovered_usd'))} per flight that does not come back.</p>
 <h2>Launch-rule readings</h2>
 <table>
 <tr><th>Rule</th><th>Reading</th></tr>
 <tr><td>Payback must be under</td><td>{rules.get('payback_limit_ticks')} ticks (a quarter of the ticks left)</td></tr>
-<tr><td>Collision risk by orbit</td><td>{e(risks)}</td></tr>
-<tr><td>Demand served by market</td><td>{e(served)}</td></tr>
-<tr><td>Markets over 200% served</td><td>{e(', '.join(rules.get('markets_over_200pct') or []) or 'none')}</td></tr>
+<tr><td>Target orbit</td><td>{e(str(rules.get('target_orbit')))}: {rules.get('target_orbit_debris_t')} t of debris ·
+{'clean' if rules.get('target_orbit_clean') else 'HOLD'} (hold above {rules.get('debris_hold_above_t')} t)</td></tr>
+<tr><td>Debris by orbit</td><td>{e(debris)}</td></tr>
+<tr><td>Hardware wear measured</td><td>{wear.get('conjunctions_dodged', 0)} conjunctions dodged ·
+{wear.get('debris_or_collision_events', 0)} debris or collision events ·
+{e('; '.join(f"{a['assembly_id']} health {a.get('health_last')} ({a.get('health_change_per_tick', 0):+.4f} per tick)" for a in wear.get('assemblies') or []) or 'no assemblies observed')}</td></tr>
+<tr><td>Collision risk (information only)</td><td>{e(risks)}</td></tr>
+<tr><td>Demand served (information only)</td><td>{e(served)}</td></tr>
 <tr><td>Assemblies needing attention</td><td>{e(', '.join(rules.get('assemblies_needing_attention') or []) or 'none')}</td></tr>
 <tr><td>Guardrail counters</td><td>Earth launches {guard.get('earth_launches_used')} of {guard.get('earth_launches_allowed')} per {guard.get('earth_launch_window_ticks')} ticks ·
 contracts proposed {_money(guard.get('p2p_proposed_usd'))} of {_money(guard.get('p2p_cap_total_usd'))} · flight-stand runs {guard.get('flight_stand_runs_used')} of {guard.get('flight_stand_runs_allowed')}</td></tr>

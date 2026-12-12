@@ -173,10 +173,12 @@ def build_state(store, cfg, guard_state=None):
     }
     if latest:
         state["trend"] = _trend(store, latest["data"])
-    state["launch_rules"] = launch_rule_readings(state)
-    ranking = read_mission_ranking(cfg)
-    if ranking is not None:
-        state["mission_ranking"] = ranking
+    state["launch_rules"] = launch_rule_readings(state, cfg)
+    state["mission_ranking"] = mission_ranking(state, cfg)
+    state["hardware_wear"] = wear_summary(store)
+    from_file = read_mission_ranking(cfg)
+    if from_file is not None:
+        state["mission_ranking_from_file"] = from_file
     if guard_state is not None:
         state["guardrails"] = guard_state
     return state
@@ -201,8 +203,10 @@ def read_mission_ranking(cfg, repo_dir=None):
     return None
 
 
-def launch_rule_readings(state):
-    """Live readings for the playbook's rules-before-every-launch table."""
+def launch_rule_readings(state, cfg=None):
+    """Live readings for the playbook's rules-before-every-launch table (strategy v4)."""
+    from . import config as C
+    cfg = cfg or C.DEFAULTS
     clock = state.get("clock") or {}
     markets = state.get("markets") or {}
     orbits = state.get("orbits") or {}
@@ -210,12 +214,179 @@ def launch_rule_readings(state):
     weather = ((state.get("company") or {}).get("home_weather") or {}).get("clearance")
     unmanaged = [a["assembly_id"] for a in (state.get("company") or {}).get("assemblies") or []
                  if a.get("has_fault") or (a.get("health") is not None and a["health"] < 0.6)]
+    target = cfg["target_orbit"]
+    debris = {k: v["debris_t"] for k, v in orbits.items()}
+    target_debris = debris.get(target)
     return {
         "payback_limit_ticks": round(ticks_left / 4) if ticks_left else None,
         "weather_at_home": weather,
-        "collision_risk_pct": {k: v["collision_risk_pct"] for k, v in orbits.items()},
-        "served_pct": {k: v["served_pct"] for k, v in markets.items()},
-        "markets_over_200pct": [k for k, v in markets.items() if v["served_pct"] > 200],
-        "no_new_power_hardware_after_tick": 8500,
+        "target_orbit": target,
+        "target_orbit_debris_t": target_debris,
+        "debris_hold_above_t": cfg["debris_hold_above_t"],
+        "target_orbit_clean": target_debris is not None and target_debris <= cfg["debris_hold_above_t"],
+        "debris_t_by_orbit": debris,
+        "collision_risk_pct_info_only": {k: v["collision_risk_pct"] for k, v in orbits.items()},
+        "served_pct_info_only": {k: v["served_pct"] for k, v in markets.items()},
         "assemblies_needing_attention": unmanaged,
     }
+
+
+def _batch_input_cost_per_t(prices):
+    """Cost per tonne of zero-g biopharma inputs at the home pad (ask is 7% over mid)."""
+    batch = 0.25 * prices.get("refined_rare", 58500) + 0.2 * prices.get("silicon", 1584) \
+        + 0.8 * prices.get("water_ice", 105)
+    return 1.07 * batch / 1.25
+
+
+def mission_ranking(state, cfg):
+    """Rank candidate missions by expected added value by the end of the match (strategy v4).
+
+    expected added value = income per tick x ticks it will earn x chance it survives
+                           - the flight cost that does not come back (rocket and propellant)
+
+    The ranking and the blockers come from the team's decision engine,
+    `logistics/optimizer.py` by Catalina Buttz, fed with live prices. If that
+    module cannot be imported the same arithmetic runs here.
+    """
+    clock = state.get("clock") or {}
+    markets = state.get("markets") or {}
+    prices = state.get("home_prices_per_t") or {}
+    cash = (state.get("company") or {}).get("cash")
+    ticks_left = clock.get("ticks_left")
+    if not ticks_left or cash is None or not markets:
+        return None
+    lead, survive = cfg["mission_lead_ticks"], cfg["mission_survival_chance"]
+    price_factor, flight_cost = cfg["future_price_factor"], cfg["flight_cost_not_recovered_usd"]
+    limit_t, floor = cfg["rocket_payload_limit_t"], cfg["cash_floor_usd"]
+    earning = max(0, ticks_left - lead)
+    payback_limit = ticks_left / 4
+
+    candidates = []
+    for m in cfg["satellite_missions"]:
+        price = (markets.get(m["market"]) or {}).get("price")
+        if price is None:
+            continue
+        income = m["units_per_tick"] * price
+        payback = flight_cost / income if income > 0 else None
+        extra = []
+        if payback is None or payback >= payback_limit:
+            extra.append(f"fails the payback rule: {'no income' if payback is None else round(payback)} ticks "
+                         f"against a limit of {round(payback_limit)}")
+        candidates.append({
+            "mission": m["name"], "payload_t": m["payload_t"], "frame": m["frame"], "modules": m["modules"],
+            "satellite_cost_usd": m["satellite_cost_usd"], "market": m["market"], "price_now": price,
+            "income_per_tick_now": round(income), "payback_ticks": None if payback is None else round(payback),
+            "cash_outlay_usd": flight_cost + m["satellite_cost_usd"],
+            "_cost": flight_cost, "_revenue": income * earning * price_factor, "_p": survive, "_qualified": True,
+            "_extra": extra})
+
+    # Zero-g factory flight: does not decay with time, gated on a qualified return.
+    capsule, back_limit = cfg["zero_g_capsule_t"], cfg["zero_g_return_limit_t"]
+    bio_price = prices.get("zero_g_biopharma", 241800)
+    input_cost = _batch_input_cost_per_t(prices)
+    yield_fraction = 0.45 / 1.25
+    inputs_t = max(0.0, min(limit_t - capsule, (back_limit - capsule) / yield_fraction))
+    product_t = inputs_t * yield_fraction
+    candidates.append({
+        "mission": "zero_g_factory_flight", "payload_t": round(capsule + inputs_t, 2),
+        "inputs_t": round(inputs_t, 2), "product_t": round(product_t, 2), "market": "zero_g_manufacturing",
+        "price_now": bio_price, "gross_margin_usd": round(product_t * bio_price - inputs_t * input_cost - flight_cost),
+        "cash_outlay_usd": round(flight_cost + inputs_t * input_cost),
+        "_cost": flight_cost + inputs_t * input_cost, "_revenue": product_t * bio_price, "_p": survive,
+        "_qualified": bool(cfg["reentry_qualified"]),
+        "_extra": [] if cfg["reentry_qualified"] else
+        ["return not yet qualified on the flight stand (reentry_qualified is false)"]})
+
+    try:
+        from logistics.optimizer import Mission  # the team's decision engine
+        source = "logistics/optimizer.py (team decision engine) over live prices"
+    except Exception:
+        Mission = None
+        source = "built-in arithmetic over live prices (logistics/optimizer.py not importable)"
+
+    ranked, blocked = [], []
+    for c in candidates:
+        cost, revenue, p = c.pop("_cost"), c.pop("_revenue"), c.pop("_p")
+        qualified, blockers = c.pop("_qualified"), c.pop("_extra")
+        if Mission is not None:
+            mission = Mission(name=c["mission"], cost=cost, revenue=revenue, success_probability=p,
+                              duration_ticks=lead, payload_t=c["payload_t"], payload_limit_t=limit_t,
+                              qualified=True)  # qualification is reported by our own blocker text
+            value = mission.expected_value
+            blockers = blockers + [b for b in mission.blockers(cash, floor, ticks_left)]
+        else:
+            value = p * revenue - cost
+            if c["payload_t"] > limit_t:
+                blockers.append("Payload exceeds capacity")
+            if lead > ticks_left:
+                blockers.append("Insufficient mission time")
+            if value <= 0:
+                blockers.append("Nonpositive expected return")
+        if cash - c["cash_outlay_usd"] < floor:
+            blockers.append(f"cash after this mission (${cash - c['cash_outlay_usd']:,.0f}) would be under the "
+                            f"${floor:,.0f} floor")
+        c["expected_added_value_usd"] = round(value)
+        if blockers or not qualified:
+            c["blockers"] = blockers
+            blocked.append(c)
+        else:
+            ranked.append(c)
+    ranked.sort(key=lambda c: -c["expected_added_value_usd"])
+    blocked.sort(key=lambda c: -c["expected_added_value_usd"])
+    return {
+        "source": source,
+        "formula": "expected added value = income per tick x ticks earning x future price factor x survival chance "
+                   "- flight cost not recovered; zero-g = survival chance x landed revenue - inputs - flight cost",
+        "assumptions": {"ticks_left": ticks_left, "lead_ticks_to_first_income": lead, "ticks_earning": earning,
+                        "survival_chance": survive, "future_price_factor": price_factor,
+                        "flight_cost_not_recovered_usd": flight_cost, "payback_limit_ticks": round(payback_limit),
+                        "note": "lead, survival and price factor are team assumptions; replace them with "
+                                "measurements as receipts and telemetry come in"},
+        "ranked": ranked,
+        "blocked": blocked,
+    }
+
+
+def wear_summary(store, window=400):
+    """Health per tick and debris events for our assemblies, from recorded packets.
+
+    This is the measurement the team asked for: how fast hardware wears in an
+    orbit, and how often conjunctions are dodged or do damage.
+    """
+    rows = store.query("SELECT tick, data FROM packets WHERE kind='telemetry_pulse' ORDER BY rowid DESC LIMIT ?",
+                       (window,))
+    per, previous_tick = {}, None
+    for row in reversed(rows):
+        if previous_tick is not None and row["tick"] is not None and row["tick"] < previous_tick:
+            per = {}  # the server rolled back and replayed: measure only from the replay onward
+        previous_tick = row["tick"]
+        data = json.loads(row["data"]) if row["data"] else {}
+        for a in data.get("assemblies") or []:
+            e = per.setdefault(a.get("assembly_id"), {"assembly_id": a.get("assembly_id"),
+                                                      "first_tick": row["tick"], "health_first": a.get("health")})
+            e.update({"node_id": a.get("node_id"), "last_tick": row["tick"], "health_last": a.get("health"),
+                      "bus_temp_k_last": a.get("bus_temp_k"), "has_fault": a.get("has_fault")})
+    assemblies = []
+    for e in per.values():
+        span = (e["last_tick"] or 0) - (e["first_tick"] or 0)
+        if span > 0 and e.get("health_first") is not None and e.get("health_last") is not None:
+            e["health_change_per_tick"] = round((e["health_last"] - e["health_first"]) / span, 5)
+        e["ticks_observed"] = span
+        assemblies.append(e)
+    events = store.query("SELECT tick, data FROM packets WHERE kind='event' ORDER BY rowid DESC LIMIT 200")
+    dodged = damaged = 0
+    recent = []
+    for row in events:
+        data = json.loads(row["data"]) if row["data"] else {}
+        text = str(data.get("message") or "")
+        low = text.lower()
+        if "conjunction avoided" in low:
+            dodged += 1
+        elif any(w in low for w in ("collision", "debris", "strike", "shattered", "damage")):
+            damaged += 1
+        else:
+            continue
+        if len(recent) < 5:
+            recent.append({"tick": row["tick"], "message": text[:200]})
+    return {"assemblies": assemblies, "conjunctions_dodged": dodged, "debris_or_collision_events": damaged,
+            "recent_events": recent}

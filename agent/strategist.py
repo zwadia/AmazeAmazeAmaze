@@ -116,6 +116,8 @@ def build_system_prompt(cfg, live):
 - The score is Net Economic Value at the final tick: cash, plus working hardware off Earth, plus goods, minus debt. Spending that does not come back as income or as surviving hardware lowers the score. Waiting is a valid decision, and usually better than an action you cannot justify with numbers.
 - Follow the playbook below. It was written by the team from the rules and live data; its thresholds are the team's judgment. When live data contradicts it, say so in your decision log and act on the data, staying inside the guardrails.
 - Treat every item the playbook lists as unverified as something to test at the lowest cost before betting on it. Prefer one small action whose receipt teaches you something over a large sequence built on an assumption.
+- The recorded state is the truth about the game, not the playbook's snapshot of it. The playbook was written at one moment; assets, cash and prices change. If the state shows hardware or missions the playbook does not mention, work from the state and say so.
+- The server can roll back and replay ticks after an update, so the same tick may appear twice in the database. The newest packets by arrival (highest rowid) are the current truth.
 - An HTTP success from `submit_actions` means queued. Read the `action_receipt` packets on the next wake before building on an action, and when a receipt says an action failed, find out why before retrying.
 - Never send the same purchase, build or launch twice. Check the ledger and receipts first.
 - End every wake with exactly one `log_decision` call: what you did, why (with the numbers), and what should be observable next. Write it for a teammate who has not been following.
@@ -128,11 +130,12 @@ def build_system_prompt(cfg, live):
 
 - Cash floor: once cash is below ${cfg['cash_floor_usd']:,}, everything is refused except selling goods, repaying credit, cancelling, `set_policy` and `scrap_assembly`.
 - Never allowed: {', '.join(cfg['denied_kinds'])}, any `delete_*`, any transfer to another company, and `weather_override`.
-- Earth launches: at most {cfg['max_earth_launches']} per {cfg['earth_launch_window_ticks']} ticks, and only while home weather is `clear`.
+- Earth launches: at most {cfg['max_earth_launches']} per {cfg['earth_launch_window_ticks']} ticks, only while home weather is `clear`, and only carrying a kit or cargo (never empty).
 - `spot_trade`: only at node `earth`; buys capped at {cfg['max_spot_buy_tonnes_per_batch']:g} t per batch (and 500 t per trade by the game).
 - Contracts we propose: at most ${cfg['max_p2p_payment_each_usd']:,} each and ${cfg['max_p2p_payment_total_usd']:,} in total.
 - Flight-stand runs: at most {cfg['max_flight_stand_runs']} in total, one at a time, never retried.
 - Factory inputs ({', '.join(cfg['factory_input_commodities'])}) cannot be bought until the team marks reentry as qualified. Currently qualified: {str(bool(cfg['reentry_qualified'])).lower()}.
+- One controller at a time: in live mode the sender refuses everything while the stream shows action receipts this agent did not send in the last {cfg['shared_control_window_ticks']} ticks (`guardrails.other_controller_actions_in_window`). A teammate or another agent is flying then. Do not try to take over hardware they are working on; log what you see and what you would do next.
 - Kill switch: if the team creates the STOP file, nothing is sent.
 - The metered snapshot endpoints are never called. All state comes from the free stream and public endpoints.
 
@@ -233,8 +236,9 @@ class Strategist(threading.Thread):
         state = build_state(self.store, self.cfg, self.sender.guard_state())
         decisions = self.store.query("SELECT wake_id, tick, what, why, expected FROM decisions "
                                      "ORDER BY id DESC LIMIT 15")
-        receipts = self.store.query("SELECT tick, kind, data FROM packets WHERE kind != 'telemetry_pulse' "
-                                    "ORDER BY tick DESC, seq DESC LIMIT 15")
+        # Arrival order, not tick order: after a server rollback the same tick can appear twice.
+        receipts = self.store.query("SELECT tick, kind, data FROM packets WHERE kind NOT IN "
+                                    "('telemetry_pulse', 'assay_discovery') ORDER BY rowid DESC LIMIT 20")
         ledger = self.store.query("SELECT wake_id, tick, mode, status, reason, refusals, actions FROM ledger "
                                   "ORDER BY id DESC LIMIT 8")
         for row in receipts:

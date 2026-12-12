@@ -86,15 +86,16 @@ Guardrails (defaults):
 | :--- | :--- |
 | Cash floor | Below $2,500,000 everything is refused except selling, repaying credit, cancelling, `set_policy` and `scrap_assembly` |
 | Never allowed | `draw_credit`, `send_comms`, `set_trusted_peers`, any `delete_*`, transfers to other companies, `weather_override` |
-| Earth launches | At most 2 per 600 ticks, only in clear weather |
+| Earth launches | At most 2 per 600 ticks, only in clear weather, and never empty (a kit or cargo must be aboard) |
 | Market buys | Only at `earth`, at most 600 t per batch |
 | Factory inputs | No purchase of `refined_rare`, `silicon` or `water_ice` until `reentry_qualified` is set to true |
 | Contracts we propose | At most $15,000 each and $40,000 in total |
 | Flight-stand runs | At most 3 in total, one at a time, never retried |
+| One controller at a time | In live mode, holds while receipts show actions this agent did not send in the last 60 ticks (`allow_shared_control` overrides) |
 
 A batch is all-or-nothing: one refused action refuses the whole batch. Execution is confirmed only from `action_receipt` packets, never from the HTTP response.
 
-**Decision-engine hook.** If a JSON file exists at `decision/ranked_missions.json`, `logistics/ranked_missions.json` or `agent/mission_ranking.json`, the strategist receives it as `mission_ranking` on every wake and follows it unless live data or a guardrail says otherwise.
+**Mission ranking.** On every wake the agent ranks candidate missions (compute satellite, power satellite, zero-g factory flight) by expected added value by the end of the match, from live prices, and shows the table on the status page. The ranking and its blockers come from `logistics/optimizer.py`, the decision engine by Catalina Buttz (branch `catalina/logistics-optimization`, copied here unchanged). The assumptions it needs (lead time, survival chance, future-price factor, flight cost) are in `agent/config.py`. A JSON file at `decision/ranked_missions.json`, `logistics/ranked_missions.json` or `agent/mission_ranking.json` is also passed to the strategist, as `mission_ranking_from_file`.
 
 The recorder and API client build on `ground.py` by Anudeep Gumpula (branch `anudeep/recorder`). The ascent controller in `agent/flight_sw/` and the on-orbit site program in `agent/site_sw/` are his, from branch `gnc/ascent-leo-v2`.
 
