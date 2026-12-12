@@ -18,6 +18,10 @@ Team AmazeAmazeAmaze: Space Race agents for the Systems of Intelligence hackatho
      "$SPACERACE_API_URL/v1/company/whoami" | jq '{company_id, cash_usd, home_spaceport_id}'
    ```
 
+## Azure access for agents
+
+See [`docs/azure-hack-rg.md`](docs/azure-hack-rg.md) for the services that agents can create in `hack-rg`, the roles they hold, and the services that are still blocked. Agent rules are in [`AGENTS.md`](AGENTS.md).
+
 ## Our company
 
 - Company: AmazeAmazeAmaze (`co-36922`)
