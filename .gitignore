@@ -233,3 +233,10 @@ video/out/
 video/.remotion/
 video/build/
 video/*.log
+
+# Fable agent runtime
+.venv/
+agent/data/
+agent/logs/
+agent/STOP
+agent/config.json

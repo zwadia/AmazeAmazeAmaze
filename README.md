@@ -53,6 +53,51 @@ A local pass is not a server pass. The flight stand (`POST /v1/company/test-stan
 - **Engine behaviour the spec leaves open.** Load is (thrust + drag) / weight. Stage separation happens only on command and the next stage lights in the same step. Drag keeps the fairing geometry after jettison. Throttle below 0.01 is engine-off. A flight times out at 1,800 s. `v_rel_tangential_ms` excludes wind. The VM's ops and memory budgets are not emulated.
 - **Linter strictness.** `sim/vm.py` rejects anything the VM spec does not list (tuples, slices, keyword arguments, list methods), so it may refuse scripts the server would accept.
 
+## Autonomous agent (Fable-led)
+
+`agent/` is a persistent daemon that runs our strategy without anyone watching. Its strategic decisions are made by Claude Fable 5.2 (`claude-fable-5-2`); everything it sends goes through a guarded sender.
+
+```bash
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+.venv/bin/python -m agent.run            # dry run: decides and logs, sends nothing
+.venv/bin/python -m agent.run --live     # really sends actions to the game
+.venv/bin/python -m unittest             # guardrail tests (plus the simulator's)
+```
+
+- **Status page:** http://localhost:8787/ (and `/status.json`): tick, cash, value and rank, assemblies, launch-rule readings, every decision with its reason, and the action ledger.
+- **Kill switch:** `touch agent/STOP` and nothing more is sent. Remove the file to resume.
+- **Credentials:** read from `.env` (`SPACERACE_API_URL`, `SPACERACE_API_TOKEN`, `ANTHROPIC_API_KEY`); never logged.
+- **Settings:** defaults are in `agent/config.py`; override any of them in `agent/config.json` (not committed).
+
+How it is put together:
+
+| Piece | File | What it does |
+| :--- | :--- | :--- |
+| Recorder | `agent/recorder.py` | Polls the free stream cursor every 2 s and stores every packet in SQLite. Never calls the paid snapshot endpoints. |
+| World reader | `agent/world.py` | Every 30 s reads the free public endpoints and builds one compact state summary. |
+| Guarded sender | `agent/sender.py` | The only path to the game. Checks every batch against the guardrails, then sends it (live) or logs it (dry run). |
+| Strategist | `agent/strategist.py` | Wakes every 75 s and on receipts, failures, flight results and new contracts. One Claude tool-use conversation per wake, ending in a logged decision. |
+| Playbook | `agent/playbook.md` | The strategy the strategist follows, from `docs/strategy.html`. |
+| Status page | `agent/status.py` | Read-only page for the team and the judges. |
+
+Guardrails (defaults):
+
+| Guardrail | Default |
+| :--- | :--- |
+| Cash floor | Below $2,500,000 everything is refused except selling, repaying credit, cancelling, `set_policy` and `scrap_assembly` |
+| Never allowed | `draw_credit`, `send_comms`, `set_trusted_peers`, any `delete_*`, transfers to other companies, `weather_override` |
+| Earth launches | At most 2 per 600 ticks, only in clear weather |
+| Market buys | Only at `earth`, at most 600 t per batch |
+| Factory inputs | No purchase of `refined_rare`, `silicon` or `water_ice` until `reentry_qualified` is set to true |
+| Contracts we propose | At most $15,000 each and $40,000 in total |
+| Flight-stand runs | At most 3 in total, one at a time, never retried |
+
+A batch is all-or-nothing: one refused action refuses the whole batch. Execution is confirmed only from `action_receipt` packets, never from the HTTP response.
+
+**Decision-engine hook.** If a JSON file exists at `decision/ranked_missions.json`, `logistics/ranked_missions.json` or `agent/mission_ranking.json`, the strategist receives it as `mission_ranking` on every wake and follows it unless live data or a guardrail says otherwise.
+
+The recorder and API client build on `ground.py` by Anudeep Gumpula (branch `anudeep/recorder`). The ascent controller in `agent/flight_sw/` and the on-orbit site program in `agent/site_sw/` are his, from branch `gnc/ascent-leo-v2`.
+
 ## Links
 
 - Event site and quickstart: https://mntnview-hack.durableintel.com/quickstart
