@@ -1,5 +1,5 @@
 import React from 'react';
-import {AbsoluteFill, Sequence} from 'remotion';
+import {AbsoluteFill, Audio, Sequence, interpolate, staticFile} from 'remotion';
 import story from './data/story.json';
 import {Starfield} from './components';
 import {FPS} from './theme';
@@ -26,6 +26,16 @@ export const Demo: React.FC = () => {
   return (
     <AbsoluteFill style={{backgroundColor: '#05070E'}}>
       <Starfield />
+      {/* Quiet synthesized pad (scripts/make-pad.sh), faded in and out with the cut */}
+      <Audio
+        src={staticFile('pad.m4a')}
+        volume={(f) =>
+          interpolate(f, [0, 45, totalFrames - 75, totalFrames - 1], [0, 1, 1, 0], {
+            extrapolateLeft: 'clamp',
+            extrapolateRight: 'clamp',
+          })
+        }
+      />
       {scenes.map((s) => {
         const el = (
           <Sequence key={s.key} from={from} durationInFrames={s.dur} name={s.key}>

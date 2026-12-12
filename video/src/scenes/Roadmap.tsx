@@ -226,7 +226,7 @@ export const Roadmap: React.FC<{dur: number}> = ({dur}) => {
       <div
         style={{
           position: 'absolute',
-          left: 790,
+          left: 772,
           right: SAFE,
           top: SAFE + 104,
           bottom: SAFE,
@@ -248,8 +248,8 @@ export const Roadmap: React.FC<{dur: number}> = ({dur}) => {
               key={i}
               style={{
                 display: 'flex',
-                gap: 22,
-                padding: '14px 20px 16px 18px',
+                gap: 20,
+                padding: '14px 18px 16px 16px',
                 borderRadius: 18,
                 background: `rgba(255,181,71,${0.07 * hl})`,
                 borderLeft: `5px solid rgba(255,181,71,${0.25 + 0.75 * hl})`,
