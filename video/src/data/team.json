@@ -2,5 +2,5 @@
   {"name": "Zubin Wadia", "role": "Team lead", "did": "Company registration, cloud and repo setup, strategy", "background": "", "github": "zwadia"},
   {"name": "Gavin Morgan", "role": "Agent runtime", "did": "Long-running agent on Azure", "background": "Software developer, San Francisco", "github": "gavmor"},
   {"name": "Anudeep Gumpula", "role": "Flight and ground software", "did": "Stream recorder and the ascent guidance that reached orbit", "background": "Software engineer: full stack, AI systems, distributed backends", "github": "AnudeepGumpula"},
-  {"name": "Catalina Buttz", "role": "Physics and mission design", "did": "", "background": "", "github": ""}
+  {"name": "Catalina Buttz", "role": "MIT Physics · Cambridge Astrophysics · Noether Research", "did": "Physics-informed logistics, orbital mechanics, economic strategy, risk-adjusted mission optimization and live telemetry integration.", "background": "", "github": "blueoceandata"}
 ]

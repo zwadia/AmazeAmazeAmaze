@@ -20,6 +20,10 @@ const Card: React.FC<{m: Member; start: number}> = ({m, start}) => {
   const bg = (m.background ?? '').trim();
   const gh = (m.github ?? '').trim().replace(/^@/, '');
   const sparse = !did && !bg;
+  // Long text gets a smaller type size and more lines so it wraps instead of clipping.
+  const long = did.length > 80 || m.role.length > 40;
+  const fs = long ? 28 : 34;
+  const lines: React.CSSProperties = long ? {...clamp2, WebkitLineClamp: 4} : clamp2;
   return (
     <div
       style={{
@@ -80,7 +84,7 @@ const Card: React.FC<{m: Member; start: number}> = ({m, start}) => {
         </div>
         <div
           style={{
-            fontSize: sparse ? 40 : 34,
+            fontSize: sparse ? 40 : fs,
             fontWeight: 600,
             color: C.accent,
             marginTop: 6,
@@ -90,7 +94,7 @@ const Card: React.FC<{m: Member; start: number}> = ({m, start}) => {
           {m.role}
         </div>
         {did && (
-          <div style={{fontSize: 34, color: C.text, lineHeight: 1.18, marginTop: 12, ...clamp2}}>
+          <div style={{fontSize: fs, color: C.text, lineHeight: 1.18, marginTop: 12, ...lines}}>
             {did}
           </div>
         )}
@@ -100,7 +104,7 @@ const Card: React.FC<{m: Member; start: number}> = ({m, start}) => {
           </div>
         )}
         {gh && (
-          <div style={{fontSize: 34, fontFamily: MONO, fontWeight: 500, color: C.body, marginTop: 8}}>
+          <div style={{fontSize: fs, fontFamily: MONO, fontWeight: 500, color: C.body, marginTop: 8}}>
             github.com/{gh}
           </div>
         )}
