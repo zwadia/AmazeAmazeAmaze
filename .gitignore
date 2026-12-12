@@ -221,3 +221,8 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Space Race team credentials and local tooling
+.mcp.json
+spacerace-registration.json
+.claude/worktrees/
