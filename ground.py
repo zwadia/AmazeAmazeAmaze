@@ -56,7 +56,7 @@ def backfill(db, epoch, after):
     while True:
         page = api("GET", "/v1/company/stream", params={"after_seq": after, "limit": 1000})
         for p in page["packets"]:
-            save(db, str(page["stream_epoch"]), p)
+            save(db, epoch, p)
             after = p["seq"]
         if not page.get("has_more") or not page["packets"]:
             return
