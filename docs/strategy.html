@@ -76,15 +76,15 @@
 <main>
 
 <h1>Space Race playbook: come back down</h1>
-<p class="sub">Team AmazeAmazeAmaze · version 3, at match tick 3,703 (1:36 PM, Saturday 12 December) · fact-checked against the rule documents and validated in two local simulators · replaces the 12:27 PM and 1:09 PM versions</p>
+<p class="sub">Team AmazeAmazeAmaze · version 3.1, at match tick 3,703 (1:36 PM, Saturday 12 December), corrected at 1:55 PM after a teammate's review · fact-checked against the rule documents and validated in two local simulators · replaces the 12:27 PM and 1:09 PM versions</p>
 
 <div class="card tldr">
   <strong>The short version</strong>
   <ol>
     <li><strong>Going up is crowded. Coming down is empty.</strong> 41 of 77 teams have reached orbit. In seven readings since noon, the markets that pay on landing have shown nothing being sold.</li>
     <li><strong>The markets everyone entered are capped.</strong> Compute and beamed power can each pay the whole world about $98k per tick at most, however much hardware flies. Compute is 538% served. Power went from 6% to 90% served in 69 minutes.</li>
-    <li><strong>The markets that pay on landing are empty and about 100 times larger.</strong> One rocket-load of cheap inputs becomes about $1.1M of zero-g biopharma, and our selling barely moves the price.</li>
-    <li><strong>So the main bet changes:</strong> build the ability to return cargo from orbit, and run the zero-g factory loop. Power satellites drop to a one-flight side bet. The geostationary plan is cancelled: our rocket falls about 0.5 km/s short of it with a satellite aboard.</li>
+    <li><strong>The markets that pay on landing are empty and about 100 times larger.</strong> One rocket-load of cheap inputs becomes about $1.1M of zero-g biopharma, and our selling barely moves the price. After the launch and the return capsule's own mass, that is about $0.25M to $0.5M per flight.</li>
+    <li><strong>So the main bet changes:</strong> qualify the ability to return cargo from orbit first, cheaply, then run the zero-g factory loop. Power satellites drop to a one-flight side bet. The geostationary plan is cancelled: our rocket falls about 0.5 km/s short of it with a satellite aboard.</li>
     <li><strong>We are in orbit, and it cost us.</strong> The first flight carried no payload, and the stage we left up there has all but died without software. Every flight from now on carries something that earns, with its software already bound.</li>
   </ol>
 </div>
@@ -164,17 +164,17 @@
   </div>
 </div>
 
-<h3>One zero-g cycle</h3>
+<h3>One zero-g cycle, with the capsule's mass counted</h3>
 <div class="card">
 <table>
   <tr><th>Step</th><th>What</th><th class="num">Money</th></tr>
-  <tr><td>Buy inputs at Cornwall</td><td>2.70 t refined rare earths, 2.16 t silicon, 8.64 t water ice: one 13.5 t rocket-load</td><td class="num">−$176k</td></tr>
-  <tr><td>Launch</td><td>Propellant (our first flight paid $99.7k) and a new rocket (about $199k, inferred)</td><td class="num">−$300k</td></tr>
-  <tr><td>Make</td><td>One shipyard core runs the biopharma recipe for about 11 ticks and yields 4.86 t</td><td class="num">—</td></tr>
-  <tr><td>Land and sell</td><td>Capsule reenters, lands at Cornwall, product sold on the Earth market</td><td class="num">+$1,175k</td></tr>
-  <tr><td><strong>Per cycle</strong></td><td>before the one-off factory (about $140k) and capsule</td><td class="num"><strong>about +$0.7M</strong></td></tr>
+  <tr><td>Flight 1</td><td>13.5 t of inputs: 2.70 t refined rare earths, 2.16 t silicon, 8.64 t water ice ($176k), plus the launch</td><td class="num">−$476k</td></tr>
+  <tr><td>Flight 2</td><td>The return capsule (about 6 t) and 7.5 t more inputs ($98k), plus the launch. Each launch is about $300k: $99.7k of propellant, as our first flight paid, and a new rocket at about $199k, inferred</td><td class="num">−$398k</td></tr>
+  <tr><td>Make</td><td>One shipyard core turns the 21 t of inputs into 7.56 t of biopharma in about 17 ticks</td><td class="num">—</td></tr>
+  <tr><td>Land and sell</td><td>The capsule reenters at about 13.6 t, just under the 14 t parachute limit, lands at Cornwall, and the product is sold on the Earth market</td><td class="num">+$1,828k</td></tr>
+  <tr><td><strong>Per flight</strong></td><td>two flights per landing, before the one-off factory (about $140k), the capsule, deorbit propellant and any failure. Sending the capsule up on every flight instead gives about +$0.25M per flight</td><td class="num"><strong>about +$0.5M</strong></td></tr>
 </table>
-<p class="note">My estimate from the published recipe and live prices, assuming one shipyard core runs one batch per tick. We have not done it, and no reading shows anyone else selling.</p>
+<p class="note">My estimate from the published recipe and live prices, assuming one shipyard core runs one batch per tick and a capsule built from catalog parts weighs about 6 t. An earlier version of this table showed +$0.7M per cycle because it left the capsule out of the up-flight. We have not done any of this, and no reading shows anyone else selling.</p>
 </div>
 
 <h2>3. The playbook</h2>
@@ -188,14 +188,15 @@
     <li><strong>Qualify the reentry on the flight stand.</strong> Phase <code>atmospheric_reentry</code>, $2,000 per run. Limits: 14.5 g, touchdown at 8 m/s or less.</li>
     <li><strong>Design the factory.</strong> <code>register_blueprint</code>: orbital bus, shipyard core, solar array, radiator, battery bank, cargo bay. About 12.3 t and $140k, one flight.</li>
     <li><strong>Write the factory's site software.</strong> A <code>step_site</code> program that selects recipe <code>zero_g_biopharma</code>, manages power and cooling, and dodges debris. Bind it before deployment.</li>
-    <li><strong>Order two rockets now.</strong> <code>build_assembly</code> for <code>bp_starter_lifter_mk1</code> at <code>earth_cornwall</code>. This also tells us the real price and build time, which are not published.</li>
+    <li><strong>Order one rocket now.</strong> <code>build_assembly</code> for <code>bp_starter_lifter_mk1</code> at <code>earth_cornwall</code>. Whichever track flies next needs it, and it tells us the real price and build time, which are not published.</li>
     <li><strong>Flight 1: the factory.</strong> Launch to <code>leo_return</code> at azimuth 77°, <code>deploy_kit</code>, <code>bind_site_autonomy</code>. Both simulators fly this 12.3 t load to orbit.</li>
     <li><strong>Flight 2: the capsule and the inputs.</strong> Then make, load, deorbit to Cornwall with <code>launch_transit</code>, and sell with <code>spot_trade</code>.</li>
     <li><strong>Loop it.</strong> After the first sale, hand the cycle to the daemon. To double each load, the Heavy-A rocket design and autopilot are on sale for $10,900 together (29.6 t to orbit).</li>
   </ol>
   <dl class="kv">
-    <dt>Gate</dt><dd>First landed sale. Until then, commit no more than two flights to this track.</dd>
-    <dt>Orbit</dt><dd>The 51.6° orbit is at 86% collision risk, which breaks the rule below for long-lived hardware. Accept it for the first short cycle only, with debris dodging in the site software.</dd>
+    <dt>Gate 1</dt><dd>A reentry that passes on the flight stand, and a mass budget that closes for ascent and landing together. Until then this track spends about $15k at most: the autopilot and up to three stand runs. No factory, no inputs, no launches.</dd>
+    <dt>Gate 2</dt><dd>First landed sale. Until then, commit no more than two flights to this track.</dd>
+    <dt>Orbit</dt><dd>The 51.6° orbit is at 86% collision risk, which breaks the rule below. Do not deploy the factory there until we know what that percentage means in hardware lost per tick; our recorder can measure it. One data point: our bare stage met one debris pass in about 550 ticks there and dodged it.</dd>
     <dt>Realistic timing</dt><dd>First sale around 4:00 PM if four new things work first time. That is a stretch.</dd>
     <dt>Stop rule</dt><dd>If there is no landed sale by tick 9,000 (about 5:15 PM), stop launching and keep the cash.</dd>
   </dl>
@@ -219,7 +220,7 @@
   <h3>Track C · Run unattended <span class="tag info">always on</span></h3>
   <ol>
     <li><strong>File the project submission before 3:00 PM:</strong> public repository, one-minute video, notes of up to 2,000 characters. Ours is still missing.</li>
-    <li><strong>Deal with the stage in orbit.</strong> It has no software and a dead battery. Its health fell from 79% to 18% in about 360 ticks, and its value in our score from $126k to $29k. Scrap it now for metal and parts with <code>scrap_assembly</code>.</li>
+    <li><strong>Deal with the stage in orbit.</strong> It has no software and a dead battery. Its health fell from 79% to 18% in about 360 ticks, and its value in our score from $126k to $29k. Stabilise it by binding the on-orbit site software Anudeep has written, or scrap it for metal and parts with <code>scrap_assembly</code>. Waiting is the one choice that only loses.</li>
     <li><strong>Recorder into a database, then the daemon.</strong> Anudeep's <code>ground.py</code> records the stream and sends commands. Add storage and a loop that advances each mission only on confirmed receipts.</li>
     <li><strong>A status page on Azure</strong> for the judges, in the <code>hack-rg</code> resource group.</li>
     <li><strong>Watch for the next contract wave.</strong> One appeared at tick 2,400 with a 150-tick bidding window, for a rare-earth return to Earth. If they come every 2,400 ticks, the next is near tick 4,800, about 2:20 PM.</li>
@@ -245,8 +246,8 @@
 <div class="card">
 <table>
   <tr><th>Option</th><th>Cost per flight</th><th>Return</th><th>Pays back in</th><th>Verdict</th></tr>
-  <tr><td><strong>Zero-g biopharma cycle</strong></td><td>About $480k, plus a one-off factory and capsule</td><td>About $1.1M landed per cycle</td><td>One cycle</td><td><span class="tag good">Main bet</span> Unproven by anyone.</td></tr>
-  <tr><td><strong>Two power transmitters, 51.6° orbit</strong></td><td>About $500k, of which about $200k is the satellite</td><td>$740 to $900 per tick, falling</td><td>700 to 1,300 ticks</td><td><span class="tag warn">Once</span> Fails the orbit rule right now.</td></tr>
+  <tr><td><strong>Zero-g biopharma loop</strong></td><td>About $440k, plus a one-off factory and capsule</td><td>About $0.9M landed per flight: +$0.25M to $0.5M after costs</td><td>Each landing</td><td><span class="tag good">Main bet</span> Unproven. It repeats, and its market is not shrinking.</td></tr>
+  <tr><td><strong>Two power transmitters, 51.6° orbit</strong></td><td>About $500k, of which about $200k is the satellite</td><td>$740 to $900 per tick, falling</td><td>700 to 1,300 ticks</td><td><span class="tag warn">Once</span> Fails the orbit rule right now. If it flew and survived, one of these could be worth more than one zero-g flight.</td></tr>
   <tr><td><strong>Same, in the free-flyer shell</strong></td><td>Adds a rented pad at Tenerife ($3,000 per launch) and moving the rocket there</td><td>Same income, 21% collision risk</td><td>Similar</td><td><span class="tag info">If B repeats</span></td></tr>
   <tr><td><strong>Geostationary power</strong></td><td>—</td><td>About 0.5 km/s out of reach for our rocket with a satellite aboard</td><td>—</td><td><span class="tag bad">Cancelled</span></td></tr>
   <tr><td><strong>Compute</strong></td><td>—</td><td>About $620 per tick per cluster, falling</td><td>—</td><td><span class="tag bad">Skip</span></td></tr>
@@ -293,7 +294,7 @@
       <tr><td>Do-nothing baseline</td><td class="num">$4.16M</td><td class="num">0</td><td class="num">—</td></tr>
       <tr><td><strong>Us, 45th</strong></td><td class="num"><strong>$3.91M</strong></td><td class="num">−$0.3k</td><td class="num">$0.03M</td></tr>
     </table>
-    <p class="note">Per-tick change is measured between the 1:21 PM and 1:36 PM readings. Only six of 77 teams are above the baseline. One zero-g cycle would put us about seventh. Catching the leader needs the loop running at scale.</p>
+    <p class="note">Per-tick change is measured between the 1:21 PM and 1:36 PM readings. Only six of 77 teams are above the baseline. One full zero-g cycle, two flights, would put us about sixth. Catching the leader needs the loop running at scale.</p>
   </div>
   <div class="card">
     <h3 style="margin-top:0">Collision risk by orbit</h3>
@@ -336,6 +337,7 @@
     <li><strong>The geostationary shortfall.</strong> It is about 0.5 km/s, not 1.4. The plan is still cancelled.</li>
     <li><strong>"Nobody has sold a tonne."</strong> The server reports sales per tick, not totals. What I can say is that no reading has shown any.</li>
     <li><strong>The max-Q limit</strong> is 54,000 Pa on the real blueprint, not the 52,000 Pa default.</li>
+    <li><strong>The cycle margin.</strong> A teammate's review pointed out that the capsule's mass was missing from the up-flight. Counting it cuts the figure from about +$0.7M per cycle to about +$0.25M to $0.5M per flight.</li>
   </ul>
   <h3>Not validated in any simulator</h3>
   <ul class="plain">
