@@ -84,6 +84,7 @@ jobs:
           digest=$(jq -er '."containerimage.digest" | select(test("^sha256:[0-9a-f]{64}$"))' "$metadata")
           echo "image=$repository@$digest" >> "$GITHUB_OUTPUT"
       - name: Point the job at the published digest
+        id: update
         env:
           RESOURCE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
           SUBSCRIPTION: ${{ vars.AZURE_SUBSCRIPTION_ID }}
@@ -103,3 +104,51 @@ jobs:
             --container-name freehand \
             --image "$IMAGE" \
             --query properties.template.containers[0].image --output tsv
+          echo "deployed=true" >> "$GITHUB_OUTPUT"
+      # Continuous delivery: a smoke run (read-only, no match actions) gates the restart. Only when it passes is the
+      # running mission stopped and a new one started on the new image.
+      - name: Smoke-test the new image
+        if: steps.update.outputs.deployed == 'true'
+        env:
+          RESOURCE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
+          SUBSCRIPTION: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+        run: |
+          job=$(az containerapp job show --subscription "$SUBSCRIPTION" -g "$RESOURCE_GROUP" -n sol-aaa-freehand --query id -o tsv)
+          body=$(az containerapp job show --subscription "$SUBSCRIPTION" -g "$RESOURCE_GROUP" -n sol-aaa-freehand \
+            --query properties.template -o json | jq -c '{containers: [.containers[0] | .args = ["smoke"]]}')
+          smoke=$(az rest --method post --url "https://management.azure.com$job/start?api-version=2025-01-01" \
+            --body "$body" --query name -o tsv)
+          echo "Smoke execution: $smoke"
+          for _ in $(seq 60); do
+            status=$(az containerapp job execution show --subscription "$SUBSCRIPTION" -g "$RESOURCE_GROUP" \
+              -n sol-aaa-freehand --job-execution-name "$smoke" --query properties.status -o tsv)
+            [[ "$status" == Running || "$status" == Processing ]] || break
+            sleep 5
+          done
+          echo "Smoke status: $status"
+          [[ "$status" == Succeeded ]]
+      - name: Restart the mission on the new image
+        if: steps.update.outputs.deployed == 'true'
+        env:
+          RESOURCE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
+          SUBSCRIPTION: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+        run: |
+          running() {
+            az containerapp job execution list --subscription "$SUBSCRIPTION" -g "$RESOURCE_GROUP" -n sol-aaa-freehand \
+              --query "[?properties.status=='Running' || properties.status=='Processing'].name" -o tsv
+          }
+          for execution in $(running); do
+            echo "Stopping $execution"
+            az containerapp job stop --subscription "$SUBSCRIPTION" -g "$RESOURCE_GROUP" -n sol-aaa-freehand \
+              --job-execution-name "$execution" --output none
+          done
+          for _ in $(seq 36); do
+            [[ -z "$(running)" ]] && break
+            sleep 5
+          done
+          if [[ -n "$(running)" ]]; then
+            echo "An execution is still running; not starting a second mission." >&2
+            exit 1
+          fi
+          az containerapp job start --subscription "$SUBSCRIPTION" -g "$RESOURCE_GROUP" -n sol-aaa-freehand \
+            --query name -o tsv
