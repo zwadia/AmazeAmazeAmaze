@@ -14,16 +14,18 @@ const clamp2: React.CSSProperties = {
   overflow: 'hidden',
 };
 
-const Card: React.FC<{m: Member; start: number}> = ({m, start}) => {
+// Long text anywhere on the team switches every card to a smaller type size with more lines,
+// so text wraps instead of clipping and the cards stay consistent.
+const isLong = (m: Member) => (m.did ?? '').trim().length > 80 || m.role.length > 40;
+
+const Card: React.FC<{m: Member; start: number; long: boolean}> = ({m, start, long}) => {
   const f = useCurrentFrame();
   const did = (m.did ?? '').trim();
   const bg = (m.background ?? '').trim();
   const gh = (m.github ?? '').trim().replace(/^@/, '');
   const sparse = !did && !bg;
-  // Long text gets a smaller type size and more lines so it wraps instead of clipping.
-  const long = did.length > 80 || m.role.length > 40;
   const fs = long ? 28 : 34;
-  const lines: React.CSSProperties = long ? {...clamp2, WebkitLineClamp: 4} : clamp2;
+  const lines: React.CSSProperties = long ? {...clamp2, WebkitLineClamp: 5} : clamp2;
   return (
     <div
       style={{
@@ -99,7 +101,7 @@ const Card: React.FC<{m: Member; start: number}> = ({m, start}) => {
           </div>
         )}
         {bg && (
-          <div style={{fontSize: 34, color: C.muted, lineHeight: 1.18, marginTop: 8, ...clamp2}}>
+          <div style={{fontSize: fs, color: C.muted, lineHeight: 1.18, marginTop: 8, ...clamp2}}>
             {bg}
           </div>
         )}
@@ -117,6 +119,7 @@ export const Team: React.FC<{dur: number}> = ({dur}) => {
   const f = useCurrentFrame();
   const members = team as Member[];
   const cols = members.length <= 4 ? 2 : 3;
+  const long = members.some(isLong);
   return (
     <SceneWrap dur={dur}>
       <Safe style={{display: 'flex', flexDirection: 'column'}}>
@@ -133,7 +136,7 @@ export const Team: React.FC<{dur: number}> = ({dur}) => {
           }}
         >
           {members.map((m, i) => (
-            <Card key={i} m={m} start={10 + i * 10} />
+            <Card key={i} m={m} start={10 + i * 10} long={long} />
           ))}
         </div>
       </Safe>

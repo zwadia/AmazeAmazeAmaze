@@ -1,6 +1,6 @@
 [
-  {"name": "Zubin Wadia", "role": "Team lead", "did": "Company registration, cloud and repo setup, strategy", "background": "", "github": "zwadia"},
-  {"name": "Gavin Morgan", "role": "Agent runtime", "did": "Long-running agent on Azure", "background": "Software developer, San Francisco", "github": "gavmor"},
-  {"name": "Anudeep Gumpula", "role": "Flight and ground software", "did": "Stream recorder and the ascent guidance that reached orbit", "background": "Software engineer: full stack, AI systems, distributed backends", "github": "AnudeepGumpula"},
-  {"name": "Catalina Buttz", "role": "MIT Physics · Cambridge Astrophysics · Noether Research", "did": "Physics-informed logistics, orbital mechanics, economic strategy, risk-adjusted mission optimization and live telemetry integration.", "background": "", "github": "blueoceandata"}
+  {"name": "Zubin Wadia", "role": "Team lead", "did": "Team strategy, econometric analysis, cloud infrastructure rollout, long-horizon agent policy.", "background": "", "github": "zwadia"},
+  {"name": "Gavin Morgan", "role": "Agent runtime", "did": "Agent runtime, cloud infrastructure and systems integration.", "background": "Software developer, San Francisco", "github": "gavmor"},
+  {"name": "Anudeep Gumpula", "role": "Flight and ground software", "did": "Flight guidance, simulation validation, telemetry recording and ground command infrastructure.", "background": "Software engineer: full stack, AI systems, distributed backends", "github": "AnudeepGumpula"},
+  {"name": "Catalina Buttz", "role": "MIT Physics · Cambridge Astrophysics · Noether Research", "did": "Physics-informed economic strategy, orbital mechanics, logistics optimization, return-cargo mass economics, risk-adjusted decision engine and live telemetry integration.", "background": "", "github": "blueoceandata"}
 ]
