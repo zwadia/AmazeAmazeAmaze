@@ -133,9 +133,14 @@ jobs:
           RESOURCE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
           SUBSCRIPTION: ${{ vars.AZURE_SUBSCRIPTION_ID }}
         run: |
+          # Only the default mission (no command or argument override) is CI's to restart. Executions started with
+          # their own command or arguments (smoke runs, other agents such as "bio") are left running.
           running() {
             az containerapp job execution list --subscription "$SUBSCRIPTION" -g "$RESOURCE_GROUP" -n sol-aaa-freehand \
-              --query "[?properties.status=='Running' || properties.status=='Processing'].name" -o tsv
+              -o json | jq -r '.[] | select(.properties.status == "Running" or .properties.status == "Processing")
+                | select((.properties.template.containers[0].command // []) == []
+                         and ((.properties.template.containers[0].args // []) | . == [] or . == ["mission"]))
+                | .name'
           }
           for execution in $(running); do
             echo "Stopping $execution"
