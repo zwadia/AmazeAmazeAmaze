@@ -21,7 +21,8 @@ anthropic_models() {
 }
 freehand_reply() {
   cd "$(mktemp -d)" && freehand -p "Reply with exactly FREEHAND_OK and nothing else. Do not run any commands." \
-    --provider anthropic 2>/dev/null | grep -o FREEHAND_OK
+    --provider anthropic --json 2>/dev/null \
+    | jq -er 'select(.type == "result" and (.summary | tostring | contains("FREEHAND_OK"))) | "FREEHAND_OK model=\(.model)"'
 }
 resource_count() { echo "resources=$(az resource list --resource-group hack-rg --subscription SOP1 --query 'length(@)' -o tsv)"; }
 match_whoami() {
