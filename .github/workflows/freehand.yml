@@ -12,6 +12,7 @@ on:
       - 'freehand/**'
       - 'infra/freehand-job.bicep'
       - '.github/workflows/freehand.yml'
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -44,7 +45,7 @@ jobs:
 
   deploy:
     name: Publish image and update the FreeHand job
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: build
     runs-on: ubuntu-24.04
     timeout-minutes: 30

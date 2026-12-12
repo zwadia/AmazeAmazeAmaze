@@ -111,6 +111,13 @@ To retire the worker, list the locks with `az lock list -g hack-rg -o table`, th
 | `sol-aaa-freehand` | Container Apps Job (manual trigger) in `sol-aaa-cae` | Runs the FreeHand agent on `freehand/mission.md`. Deploying or updating it never starts an execution. |
 | `sol-aaa-freehand` | User-assigned managed identity | The job's Azure identity: Contributor on `hack-rg`, AcrPull on `solaaa12221ecb` |
 
-The job's two secrets (`anthropic-api-key`, `spacerace-api-token`) were set once through Azure. CI (`.github/workflows/freehand.yml`) changes only the image, signing in as `sol-aaa-github-main`, which holds Container Apps Contributor on the job and Managed Identity Operator on the `sol-aaa-freehand` identity.
+The job's two secrets (`anthropic-api-key`, `spacerace-api-token`) were set once through Azure. CI (`.github/workflows/freehand.yml`) changes only the image, signing in as `sol-aaa-github-main`, which holds Container Apps Jobs Contributor on the job and Managed Identity Operator on the `sol-aaa-freehand` identity. Its federated credentials accept both GitHub subject formats for `main`: `repo:zwadia/AmazeAmazeAmaze:ref:refs/heads/main` and the ID-based `repo:zwadia@207924/AmazeAmazeAmaze@1494266687:ref:refs/heads/main` that this repository's tokens carry.
 
-Start a run with `az containerapp job start --subscription SOP1 -g hack-rg -n sol-aaa-freehand`. That runs the mission, which may submit match actions. For read-only checks, add `--args smoke`.
+Start a run with `az containerapp job start --subscription SOP1 -g hack-rg -n sol-aaa-freehand`. That runs the mission, which may submit match actions. For read-only checks, start an execution whose container arguments are `smoke`, keeping the rest of the template:
+
+```bash
+job=$(az containerapp job show --subscription SOP1 -g hack-rg -n sol-aaa-freehand --query id -o tsv)
+body=$(az containerapp job show --subscription SOP1 -g hack-rg -n sol-aaa-freehand --query properties.template -o json \
+  | jq -c '{containers: [.containers[0] | .args = ["smoke"]]}')
+az rest --method post --url "https://management.azure.com$job/start?api-version=2025-01-01" --body "$body"
+```
