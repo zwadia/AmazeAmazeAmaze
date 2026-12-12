@@ -1,0 +1,17 @@
+{
+ "actions": [
+  {
+   "kind": "refuel_assembly",
+   "assembly_id": "asm_starter_lifter_1",
+   "lox_tonnes": 414.07,
+   "lch4_tonnes": 90.2,
+   "lh2_tonnes": 15.73
+  },
+  {
+   "kind": "bind_flight_software",
+   "assembly_id": "asm_starter_lifter_1",
+   "phase": "ascent",
+   "program_id": "ascent_leo_v2"
+  }
+ ]
+}

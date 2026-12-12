@@ -1,0 +1,8 @@
+{
+ "blueprint_file": "sim/bp_starter_lifter_mk1.json",
+ "spaceport": {"id": "earth_cornwall", "lat_deg": 50.44, "lon_deg": -4.995, "elevation_m": 119.0,
+               "min_azimuth_deg": -20.0, "max_azimuth_deg": 115.0},
+ "launch_azimuth_deg": 90.0,
+ "destination_node": "leo_return",
+ "target_alt_m": 400000.0
+}

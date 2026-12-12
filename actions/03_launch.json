@@ -1,0 +1,11 @@
+{
+ "actions": [
+  {
+   "kind": "launch_transit",
+   "assembly_id": "asm_starter_lifter_1",
+   "destination_node": "leo_return",
+   "launch_azimuth_deg": 77.0,
+   "weather_override": false
+  }
+ ]
+}
