@@ -23,6 +23,7 @@ Team AmazeAmazeAmaze: Space Race agents for the Systems of Intelligence hackatho
 - Company: AmazeAmazeAmaze (`co-36922`)
 - Home spaceport: `earth_cornwall` (Spaceport Cornwall, latitude 50.44°, launch azimuth corridor -20° to 115°)
 - Starting cash: $4,000,000
+- Starting hardware, limits and costs to avoid: [docs/starting-hardware.md](docs/starting-hardware.md)
 
 ## Links
 
