@@ -53,6 +53,32 @@ A local pass is not a server pass. The flight stand (`POST /v1/company/test-stan
 - **Engine behaviour the spec leaves open.** Load is (thrust + drag) / weight. Stage separation happens only on command and the next stage lights in the same step. Drag keeps the fairing geometry after jettison. Throttle below 0.01 is engine-off. A flight times out at 1,800 s. `v_rel_tangential_ms` excludes wind. The VM's ops and memory budgets are not emulated.
 - **Linter strictness.** `sim/vm.py` rejects anything the VM spec does not list (tuples, slices, keyword arguments, list methods), so it may refuse scripts the server would accept.
 
+## Mission control dashboard
+
+A live, read-only control-room page for watching FreeHand fly. It never sends an action to the game: every game request is a free `GET`, and it never calls the paid `/v1/company/telemetry` or `/v1/company/state` snapshots.
+
+```bash
+python3 mission_control/run.py      # then open http://127.0.0.1:8790/
+```
+
+Python 3.12 standard library only, plus `curl` and a signed-in `az` CLI. It reads `SPACERACE_API_URL` and `SPACERACE_API_TOKEN` from `.env` and passes the token to curl on stdin. The collector (`mission_control/collector.py`) polls the company stream every 5 s (the server keeps only a short window, so everything is stored), the leaderboard, power market and event clock every 30 s, and the FreeHand job's executions and log tail every 20 s. Everything goes into SQLite at `mission_control/data/mission_control.db` (git-ignored). At first start it imports the earlier watcher history if that is present. `GET /api/state` returns the page's data as JSON. The page refreshes every 5 s.
+
+What each panel means:
+
+- **Header**: team and company, the current tick out of 10,080, time left in the match (one tick is 2.5 s), the FreeHand job's state (Running or Stopped, execution name, run time, and how many executions are running), and launch weather at Cornwall (clear, caution or scrub, with wind shear).
+- **Net value · rank**: our net economic value and leaderboard rank, and its change over the last ~100 ticks.
+- **Cash**: cash on hand and its change over the last 20 ticks.
+- **Income / tick**: change in cumulative beamed-power revenue over the last 20 ticks, per tick, plus the running total and the hourly rate.
+- **Satellites earning**: assemblies at `geo_ring` (earning), and how many sit at `leo_return` or are in transit.
+- **Power price**: beamed-energy clearing price and how over-served the market is (world supply ÷ demand capacity).
+- **Next flight · go / no-go**: one geostationary satellite's income per tick (measured income ÷ satellites at GEO) × ticks left ÷ 3, against a $290,000 flight. GO when it is larger, HOLD otherwise.
+- **Charts**: cash and net value, income per tick, and power price, each against the tick, with the latest value labelled.
+- **Fleet**: every assembly, satellites first, with orbit, health bar (amber under 60%, red under 30%), fuel and fault flag. If the list outgrows the panel, the healthiest spent stages fold into one summary row.
+- **Flight log**: one row per launch from the `ORBIT ACHIEVED` receipts (orbit reached, propellant left) with its `Lambert departure` transfer (destination, cruise propellant, ETA or ARRIVED).
+- **Event feed**: newest first; action receipts (OK or FAIL), anomalies, conjunctions and messages. Repeats of the same anomaly collapse into one line with a count.
+- **Agent console**: the last 30 lines of the running FreeHand execution's log, with timestamps stripped and anything that looks like a credential masked. Shows "agent status unavailable" if Azure cannot be reached.
+- **Leaderboard strip**: the top 8 by net value, plus us.
+
 ## Links
 
 - Event site and quickstart: https://mntnview-hack.durableintel.com/quickstart
