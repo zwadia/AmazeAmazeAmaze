@@ -1,0 +1,105 @@
+name: FreeHand CI/CD
+
+on:
+  pull_request:
+    paths:
+      - 'freehand/**'
+      - 'infra/freehand-job.bicep'
+      - '.github/workflows/freehand.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'freehand/**'
+      - 'infra/freehand-job.bicep'
+      - '.github/workflows/freehand.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: freehand-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    name: Build pinned FreeHand image
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check entrypoint and job template
+        run: |
+          bash -n freehand/run.sh
+          bicep build infra/freehand-job.bicep --stdout > /dev/null
+      - name: Build image without credentials
+        run: docker build --platform linux/amd64 --pull --tag freehand:ci freehand
+      - name: Check the image runs as non-root with the pinned FreeHand
+        run: |
+          user=$(docker image inspect freehand:ci --format '{{.Config.User}}')
+          [[ -n "$user" && "${user%%:*}" != 0 && "${user%%:*}" != root ]]
+          docker run --rm --entrypoint freehand freehand:ci --version
+          docker run --rm --entrypoint az freehand:ci version --query '"azure-cli"' -o tsv
+
+  deploy:
+    name: Publish image and update the FreeHand job
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Sign in to Azure with OIDC
+        uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Sign in to Azure Container Registry
+        id: registry
+        env:
+          ACR_NAME: ${{ vars.AZURE_ACR_NAME }}
+        run: |
+          server=$(az acr show --name "$ACR_NAME" --query loginServer --output tsv)
+          az acr login --name "$ACR_NAME"
+          echo "server=$server" >> "$GITHUB_OUTPUT"
+      - name: Build and push the FreeHand image
+        id: publish
+        env:
+          REGISTRY_SERVER: ${{ steps.registry.outputs.server }}
+        run: |
+          repository="$REGISTRY_SERVER/sol-freehand"
+          metadata="$RUNNER_TEMP/freehand-image-metadata.json"
+          docker buildx build --platform linux/amd64 --pull --push \
+            --provenance=false \
+            --tag "$repository:$GITHUB_SHA-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" \
+            --metadata-file "$metadata" freehand
+          digest=$(jq -er '."containerimage.digest" | select(test("^sha256:[0-9a-f]{64}$"))' "$metadata")
+          echo "image=$repository@$digest" >> "$GITHUB_OUTPUT"
+      - name: Point the job at the published digest
+        env:
+          RESOURCE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
+          SUBSCRIPTION: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+          IMAGE: ${{ steps.publish.outputs.image }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          head=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
+          if [[ "$head" != "$GITHUB_SHA" ]]; then
+            echo "Skipping deployment: this run is no longer the head of main."
+            exit 0
+          fi
+          # Updates the image only: secrets stay as configured in Azure, and a Manual job does not start.
+          az containerapp job update \
+            --subscription "$SUBSCRIPTION" \
+            --resource-group "$RESOURCE_GROUP" \
+            --name sol-aaa-freehand \
+            --container-name freehand \
+            --image "$IMAGE" \
+            --query properties.template.containers[0].image --output tsv

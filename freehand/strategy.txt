@@ -1,0 +1,177 @@
+Space Race playbook: come back down
+Team AmazeAmazeAmaze · version 3, at match tick 3,703 (1:36 PM, Saturday 12 December) · fact-checked against the rule documents and validated in two local simulators · replaces the 12:27 PM and 1:09 PM versions
+The short version
+Going up is crowded. Coming down is empty. 41 of 77 teams have reached orbit. In seven readings since noon, the markets that pay on landing have shown nothing being sold.
+The markets everyone entered are capped. Compute and beamed power can each pay the whole world about $98k per tick at most, however much hardware flies. Compute is 538% served. Power went from 6% to 90% served in 69 minutes.
+The markets that pay on landing are empty and about 100 times larger. One rocket-load of cheap inputs becomes about $1.1M of zero-g biopharma, and our selling barely moves the price.
+So the main bet changes: build the ability to return cargo from orbit, and run the zero-g factory loop. Power satellites drop to a one-flight side bet. The geostationary plan is cancelled: our rocket falls about 0.5 km/s short of it with a satellite aboard.
+We are in orbit, and it cost us. The first flight carried no payload, and the stage we left up there has all but died without software. Every flight from now on carries something that earns, with its software already bound.
+In orbitsince about 1:15 PM, on guidance Anudeep wrote and qualified.
+$3.91Mour value, rank 45 of 77. Doing nothing would be $4.16M.
+$3.88M + $2.5Mcash, plus the credit line that reaching orbit unlocked.
+6,377 ticksleft, about 4.4 hours. Judges walk the floor in 84 minutes.
+played
+build: 1 h 24 min
+judging and talks
+finals
+tick 0
+now · tick 3,703
+3:00 PM · ~5,720
+4:30 PM · ~7,880 → end 10,080, about 6:00 PM
+1. Why the plan changed
+Three things I recommended at 12:27 PM no longer hold. Each was overturned by data from the live sim or from our own flight.
+Earlier recommendationWhat the data now saysNew position
+Build a solar-power utility in geostationary orbit, carried there by the rocket's upper stage.
+The real blueprint is 5.8 t heavier than I assumed: a 1.6 t fairing and a 4.2 t bus. Two local simulators now agree that a stage carrying one transmitter arrives with 3.2 to 3.4 km/s left. The transfer needs 3.9.
+Cancelled
+Beamed power is the best steady income, with room for about 35 units.
+Served demand went 6% → 36% → 59% → 90% in 69 minutes and the price fell $462 → $303. It will be fully served within minutes and then keep falling, as compute did.
+Side bet One flight, only if it passes the payback rule.
+Put a compute cluster on the pathfinder.
+Compute is 538% served at $138.
+Dropped
+Zero-g manufacturing is the upside, for later.
+Still no sales in any reading. Rivals have factories in orbit, but nothing shows as landing. A reentry autopilot is on sale for $9,000, the only one listed.
+Main bet
+2. The thesis in numbers
+Capped markets, crowded
+Market12:27 PM1:09 PM1:21 PM1:36 PM
+Compute price$433$175$165$138
+Compute served66%390%425%538%
+Power price$462$389$346$303
+Power served6%36%59%90%
+World income per tick, both$31k$87k$99k$113k
+The price formula caps each market near $98k per tick for the whole world, shared by every team in it. The caps rise about another 20% by the end of the match.
+Landing markets, empty
+MarketSold so farPrice per tonne
+Zero-g biopharma0 t$241,800
+ZBLAN fibre0 t$175,000
+Zero-g semiconductors0 t$137,700
+Rare metals0 t$58,500 to $105,000
+Earth will take 121 t of zero-g goods and 244 t of rare metals per tick. Selling 5 t of biopharma in one tick lowers its price by 2.6%. Five of the ten contracts posted so far are also Earth-return deliveries, worth $680k to $1.25M each; three drew no bids.
+One zero-g cycle
+StepWhatMoney
+Buy inputs at Cornwall2.70 t refined rare earths, 2.16 t silicon, 8.64 t water ice: one 13.5 t rocket-load−$176k
+LaunchPropellant (our first flight paid $99.7k) and a new rocket (about $199k, inferred)−$300k
+MakeOne shipyard core runs the biopharma recipe for about 11 ticks and yields 4.86 t—
+Land and sellCapsule reenters, lands at Cornwall, product sold on the Earth market+$1,175k
+Per cyclebefore the one-off factory (about $140k) and capsuleabout +$0.7M
+My estimate from the published recipe and live prices, assuming one shipyard core runs one batch per tick. We have not done it, and no reading shows anyone else selling.
+3. The playbook
+Three tracks. Track A is the bet. Track B is a single flight for income while A is built. Track C keeps everything alive without anyone watching.
+Track A · Come down main bet
+Buy the reentry autopilot. propose_p2p_contract to co-36906, terms software_license for gnc-38216, $9,000. Ask in the same message which capsule it was tuned on; their listing says 18.7 t.
+Design the capsule. design_parametric_vehicle with a heat shield, parachutes, at least 5 t of cargo space and a small engine for the deorbit burn. Parachutes alone land up to 14 t.
+Qualify the reentry on the flight stand. Phase atmospheric_reentry, $2,000 per run. Limits: 14.5 g, touchdown at 8 m/s or less.
+Design the factory. register_blueprint: orbital bus, shipyard core, solar array, radiator, battery bank, cargo bay. About 12.3 t and $140k, one flight.
+Write the factory's site software. A step_site program that selects recipe zero_g_biopharma, manages power and cooling, and dodges debris. Bind it before deployment.
+Order two rockets now. build_assembly for bp_starter_lifter_mk1 at earth_cornwall. This also tells us the real price and build time, which are not published.
+Flight 1: the factory. Launch to leo_return at azimuth 77°, deploy_kit, bind_site_autonomy. Both simulators fly this 12.3 t load to orbit.
+Flight 2: the capsule and the inputs. Then make, load, deorbit to Cornwall with launch_transit, and sell with spot_trade.
+Loop it. After the first sale, hand the cycle to the daemon. To double each load, the Heavy-A rocket design and autopilot are on sale for $10,900 together (29.6 t to orbit).
+GateFirst landed sale. Until then, commit no more than two flights to this track.
+OrbitThe 51.6° orbit is at 86% collision risk, which breaks the rule below for long-lived hardware. Accept it for the first short cycle only, with debris dodging in the site software.
+Realistic timingFirst sale around 4:00 PM if four new things work first time. That is a stretch.
+Stop ruleIf there is no landed sale by tick 9,000 (about 5:15 PM), stop launching and keep the cash.
+Track B · Earn while building one flight
+Build one satellite with two solar power transmitters and a radiator (about 11.6 t, about $200k) and site software that dodges debris. A controller is on sale for $8,000.
+Fly it to the 51.6° orbit from Cornwall on the guidance that already worked, only if it passes the launch rules below at that moment. At 1:36 PM it does not: the orbit is at 86% collision risk.
+Do not repeat it unless the first one has paid for itself.
+Income$740 to $900 per tick at $303, sliding toward about $400 as the market fills.
+Pays back in700 to 1,300 ticks. Worth roughly +$1M to $2M by the end if it survives.
+What kills itThe price slide, and an 86% collision risk in that orbit.
+Track C · Run unattended always on
+File the project submission before 3:00 PM: public repository, one-minute video, notes of up to 2,000 characters. Ours is still missing.
+Deal with the stage in orbit. It has no software and a dead battery. Its health fell from 79% to 18% in about 360 ticks, and its value in our score from $126k to $29k. Scrap it now for metal and parts with scrap_assembly.
+Recorder into a database, then the daemon. Anudeep's ground.py records the stream and sends commands. Add storage and a loop that advances each mission only on confirmed receipts.
+A status page on Azure for the judges, in the hack-rg resource group.
+Watch for the next contract wave. One appeared at tick 2,400 with a 150-tick bidding window, for a rare-earth return to Earth. If they come every 2,400 ticks, the next is near tick 4,800, about 2:20 PM.
+No paid snapshots. Read state from the free stream.
+4. Rules before every launch
+RuleThresholdReading at 1:36 PM
+Software firstNothing is deployed without site software already bound.Our bare stage lost three quarters of its health in about 360 ticks.
+PaybackFlight cost ÷ income per tick is under a quarter of the ticks left.6,377 left, so under about 1,590 ticks.
+OrbitCollision risk under 20% for anything meant to last. Up to 70% only if it pays back within 300 ticks.51.6° orbit 86%. Free-flyer shell 21%. Geostationary 3%.
+CrowdingDo not add to a market that is over 200% served.Compute 538%. Power 90% and rising fast.
+WeatherClear at Cornwall, azimuth inside −20° to 115°.Clear.
+End gameNo new power hardware after tick 8,500. Land and sell all goods and repay any credit before tick 10,080.—
+These thresholds are my judgment, not rules of the sim. Conditions here flip every ten to fifteen minutes, so the rules matter more than any single reading.
+5. What each option is worth now
+OptionCost per flightReturnPays back inVerdict
+Zero-g biopharma cycleAbout $480k, plus a one-off factory and capsuleAbout $1.1M landed per cycleOne cycleMain bet Unproven by anyone.
+Two power transmitters, 51.6° orbitAbout $500k, of which about $200k is the satellite$740 to $900 per tick, falling700 to 1,300 ticksOnce Fails the orbit rule right now.
+Same, in the free-flyer shellAdds a rented pad at Tenerife ($3,000 per launch) and moving the rocket thereSame income, 21% collision riskSimilarIf B repeats
+Geostationary power—About 0.5 km/s out of reach for our rocket with a satellite aboard—Cancelled
+Compute—About $620 per tick per cluster, falling—Skip
+The Moon—Needs several new kinds of flight and site software—Not today
+6. What our own flights taught us
+From the two stand runs and the launch
+The server leaves body_mu_m3_s2 out of flight telemetry, though the documents list it. Stand run 1 failed on exactly that.
+Anudeep's notes report that the server does not keep mem between steps.
+His local simulator matched the server within 0.35% on altitude and speed at staging.
+Run 2 reached 164 × 306 km, and the real launch reached orbit.
+The real blueprint weighs 47.4 t dry, including a 1.6 t fairing and a 4.2 t bus, with a max-Q limit of 54,000 Pa.
+Fly gnc/ascent_leo.py. My own ascent_v1 relies on both things the server does not provide, so it would fail there.
+From the stage we left in orbit
+The flight carried nothing, and cost about $133k of value: $99.7k of propellant plus the lost first stage.
+Propellant boils off at about 0.3% per tick. The stage had 17.9 t at tick 3,309, 9.7 t at tick 3,524 and 5.7 t at tick 3,703.
+Without site software it overheated to 378 K, drained its battery and now runs at a quarter power.
+It dodged one debris pass without damage at tick 3,317, so dodging does work.
+It counted for $126k in our score at 1:21 PM and $29k at 1:36 PM, with health at 18%.
+7. The field and the debris
+Top of the table at 1:36 PM
+TeamValuePer tickHardware up
+Banjo Aeronautics$50.2M+$18.8k$9.4M
+Orbital Foundry$12.2M+$16.0k$6.9M
+Ad Astra$10.3M+$3.5k$4.9M
+New Atlantis$5.9M−$4.7k$4.8M
+UAV$4.9M+$0.3k$3.5M
+Do-nothing baseline$4.16M0—
+Us, 45th$3.91M−$0.3k$0.03M
+Per-tick change is measured between the 1:21 PM and 1:36 PM readings. Only six of 77 teams are above the baseline. One zero-g cycle would put us about seventh. Catching the leader needs the loop running at scale.
+Collision risk by orbit
+Orbit12:15 PM1:09 PM1:21 PM1:36 PM
+Low orbit, 51.6°100%38%70%86%
+Free-flyer shell, 28.5°100%10%10%21%
+Low orbit, equatorial100%100%100%100%
+Low orbit, polar100%100%100%100%
+Medium orbit1%62%60%100%
+Geostationary6%4%3%3%
+Lunar Gateway1%0.4%0.4%0.3%
+The 51.6° orbit cleared and refilled within an hour. A factory needs quiet, so if the first cycle works, consider moving production to the free-flyer shell from a pad at Tenerife (28.3°N, the clearest weather of the low-latitude sites).
+8. What was checked
+Local simulators
+Two independently written 0.5 s flight simulators, both using the real blueprint Anudeep pulled from the server (47.4 t dry, including a 1.6 t fairing and a 4.2 t bus). Launch from Cornwall at azimuth 77°.
+PayloadUsed forReaches orbitPropellant left, simulator ASimulator B
+0 tthe flight already flown50 of 5028.4 t27.4 t
+6.8 tone transmitter, for the geostationary check50 of 5022.6 t21.7 t
+11.6 tthe two-transmitter satellite50 of 5018.3 t17.5 t
+12.3 tthe factory50 of 5017.7 t16.9 t
+13.5 ta full load of inputs50 of 5016.6 t15.8 t
+Simulator A is Anudeep's, flying the guidance that reached orbit, with wind up to 45 m/s and only the telemetry the server is known to send; it matched the server within 0.35% at staging. Simulator B is mine, one nominal run per payload. Peak pressure stays under 33.5 kPa against a 54 kPa limit, and load under 5.2 g against 13 g.
+Rule documents and live data
+Every action name and field in the playbook was checked against the action reference.
+Recipe quantities, module masses and prices, reentry limits and the price formula were checked against the catalog and the physics document.
+Market, debris and leaderboard figures come from seven live readings between 12:15 PM and 1:36 PM.
+Corrections this check forced
+The stage's propellant. I first wrote that it arrived with under 18 t. That reading was taken after about 160 ticks of boil-off; both simulators put arrival at 27 to 28 t.
+The geostationary shortfall. It is about 0.5 km/s, not 1.4. The plan is still cancelled.
+"Nobody has sold a tonne." The server reports sales per tick, not totals. What I can say is that no reading has shown any.
+The max-Q limit is 54,000 Pa on the real blueprint, not the 52,000 Pa default.
+Not validated in any simulator
+Reentry and landing, and the factory's power and heat. No local simulator covers them yet.
+9. What I have not verified
+That a shipyard core on an Earth-launched bus runs the zero-g recipes. Three rivals show a shipyard deployed, so some route exists.
+That goods made in orbit from Earth-bought inputs sell at the export price. The rules say zero-g goods need orbital manufacture and a physical return; they do not mention where inputs come from.
+The capsule. How much engine the deorbit needs, and whether the bought autopilot fits a capsule we design.
+That a kit and loose cargo can share one flight.
+How fast one shipyard core runs a recipe. I assumed one batch per tick.
+Where a capsule can land. It may be limited to spaceports under its orbit's ground track.
+The price and build time of a new rocket. The first order answers both.
+What a collision-risk percentage means in hardware lost per tick.
+When the next contract wave comes. Tick 4,800 is a guess from one example.
+10. Fees
+Snapshot fees: $18,597 so far, still creeping up a few dollars at a time. Something using our team token pulls paid state snapshots. The free stream carries the same state.
+The two $2,000 charges are explained: they were the flight-stand runs at 12:26 PM and 12:32 PM that qualified the guidance.
+Sources: the server's physics, action, protocol and flight-computer documents (v18.4); its public catalog, market, contract and listing endpoints; leaderboard snapshots at ticks 725, 1,820, 1,951, 2,101, 3,066, 3,341 and 3,704; our own company stream to tick 3,703; two local flight simulators; the flight notes on branch gnc/ascent-leo-v2. Other teams' cash and income are hidden, so their per-tick figures are inferred from how their total value changes between snapshots. Income and cycle figures are estimates, not measurements.
+
