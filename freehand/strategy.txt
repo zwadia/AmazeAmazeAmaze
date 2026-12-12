@@ -1,42 +1,43 @@
-# Team strategy for agent "geo" - AmazeAmazeAmaze, company co-36922 (written 2:30 PM, about tick 5,000)
+# Team strategy for agent "geo" - AmazeAmazeAmaze, company co-36922 (corrected 3:10 PM, about tick 5,900)
 
-You are continuing a working operation. Do not start over. Read the free company stream first and check every claim below against it.
+You are joining a working operation. Do not start over. Read the free company stream first and check every claim below against it.
 
 ## What already exists
 
-- Power satellites at geo_ring: geosat_1 to geosat_4 (blueprint geosat_tug_v1, a 9.2 t kit costing $116,160; site software geosat_fdir_v4, edge-42926). One power satellite at leo_return: powersat_1.
-- Spent upper stages at leo_return: lifter_A, lifter_B, lifter_g3, lifter_g4 and "Starter Lifter Mk-I", with site software stage_fdir_v2 (edge-42480) or site_lifter_fdir_v1 (edge-40312).
-- Programs on the server: ascent_leo_v2 (gnc-39423, phase ascent).
-- Measured at tick 4,718: the fleet earned about $2,050 per tick in beamed-power revenue, about $460 per geostationary satellite, with the power price at $140. The price was $161 twenty-five minutes earlier and is still falling.
+- Power satellites at geo_ring: geosat_1 to geosat_4 (blueprint geosat_tug_v1, a 9.2 t kit costing $116,160; site software geosat_fdir_v4, edge-42926). They earn about $650 per tick each and the power price is drifting down.
+- Two later flights lost their satellites in low orbit; the lessons are built into the recipe below. All spent stages have been scrapped.
+- Programs on the server: ascent_leo_v2 (gnc-39423, phase ascent), site_lifter_fdir_v1 (edge-40312), stage_fdir_v2 (edge-42480), geosat_fdir_v4 (edge-42926).
 
-## Your job: grow and protect the geostationary power utility
+## Other agents: check before you fly
 
-The flight recipe below reached geo_ring four times out of four. One flight costs about $409,000: rocket $175,198, kit $116,160, propellant about $117,000.
+- Agent "ops" flies this same mission from earth_cornwall (labels ops_, lifter_g6, geosat_kit_6, and bio_lifter_1, which has been released to it). Agent "tf" flies it from earth_tenerife (labels tf_). A repair agent uses labels tender_.
+- If the stream shows any build, refuel or launch with those labels in the last 300 ticks, do NOT build or fly anything. Your job is then only to watch the satellites at geo_ring, act on their anomalies, and print a status line every five minutes.
+- Fly from earth_cornwall yourself only if none of those agents has acted for 300 ticks. Then use labels starting geo_ and touch only what you build.
 
-1. build_assembly bp_starter_lifter_mk1 at earth_cornwall (label geo_lifter_N).
-2. build_assembly geosat_tug_v1 with packed: true (label geo_sat_N).
-3. spot_trade buy 417.4 t lox, 90.2 t lch4, 17.5 t lh2 at earth_cornwall; refuel_assembly with 414.0 / 90.2 / 15.8. Carry the spare lox and lh2 as cargo.
-4. bind_flight_software ascent_leo_v2 (phase ascent) and bind_site_autonomy stage_fdir_v2 on the rocket.
-5. launch_transit to leo_return with launch_azimuth_deg 77, the kit in kits, 13.5 t payload at most. Clear weather only; never weather_override. Expect about 171 x 305 km and 16.5 t of propellant left.
-6. On arrival, without delay (propellant boils off at about 0.3% per tick): deploy_kit, bind_site_autonomy geosat_fdir_v4, transfer_propellant from the stage to the satellite, top up from node inventory, then launch_transit the satellite to geo_ring. The last one needed 4,828 m/s and 18.27 t and arrived the next tick.
-7. Bind stage_fdir_v2 to the spent stage.
+## The flight recipe (reached geo_ring four times; one flight costs about $400,000)
+
+1. build_assembly bp_starter_lifter_mk1 at earth_cornwall ($175,198). build_assembly geosat_tug_v1 with packed: true ($116,160).
+2. Shortly before launch, spot_trade buy and refuel_assembly in the same batch: lox 414.0, lch4 90.2, lh2 15.7 (the LH2 tank holds 15.73 t). Buy 3.6 t lox and 0.6 t lh2 extra and carry them as cargo.
+3. bind_flight_software ascent_leo_v2 (phase ascent) and bind_site_autonomy site_lifter_fdir_v1 (edge-40312). NEVER bind stage_fdir_v2 before launch: it vents the stage's leftover propellant, and a satellite was lost that way.
+4. launch_transit to leo_return with launch_azimuth_deg 77, the kit in kits, the spare propellant as cargo, 13.5 t payload at most. Clear weather only; never weather_override. Expect about 171 x 305 km and 16 t of propellant left.
+5. After ORBIT ACHIEVED, read the stage's fuel_t. If it is under 12 t, do not deploy the kit (a packed kit is not exposed to debris): report and stop.
+6. Otherwise finish the stopover within 3 ticks. leo_return is a debris field: about 1.1% health lost per tick, repack refused under 50% health, transit refused under 25%. In order: deploy_kit; bind_site_autonomy geosat_fdir_v4; transfer_propellant from the stage to the satellite; refuel_assembly the satellite from node inventory with the spare cargo; launch_transit the satellite to geo_ring with tof_hours 5.29 (4,828 m/s; it needs 18.27 t aboard).
+   - The satellite accepts propellant only near 85.7% LOX (6:1 LOX:LH2). A transfer that asks for more of either species than the stage holds fails whole. Send one 6:1 transfer sized to about 80% of the stage's fuel_t, then smaller 6:1 chunks in the same batch.
+   - Script the whole stopover before launch. There is no thinking time during it. Never have two of our flights in the stopover at once: departure pulls propellant from the shared node inventory.
+7. Confirm the satellite's node_id becomes geo_ring.
 
 ## When to fly another one
 
-- Payback test before every order: measured income per tick of one geostationary satellite x ticks left after deployment / 3 must be more than $290,000. Measure income from the change in beamed_power_revenue_usd, not from a formula. Stop ordering when the test fails.
-- Never start a purchase that would take company cash below $300,000. Never draw credit.
-- Never fly empty. Do not build compute satellites: compute pays $79 and is ten times over-served.
+- Payback test before every build: measured income per tick of one geostationary satellite (from the change in beamed_power_revenue_usd) x ticks left to 10,080 / 3 must be more than $290,000.
+- Never start a purchase that would take company cash below $700,000. Never draw credit. No builds after tick 8,500. At most one rocket built ahead.
+- Stop flying after two lost satellites in a row.
+- Do not build compute satellites.
 
-## Keep the fleet alive: hardware counts in our score only while it is healthy
+## Keep the fleet alive
 
 - Every assembly keeps site software bound. Act on anomalies: coolant_loop leaks (isolate onto loop B), avionics_seu (edac_scrub), cryo ullage.
-- Health is falling by about 0.05% per tick on the stages and 0.02% on the satellites. Find out from the action reference and cheap receipts whether repair_assembly with structural_parts carried up as cargo restores it, and if it does, carry parts on the next flight.
-- A stage that is about to die is worth more scrapped (scrap_assembly) than wrecked. Decide from its health trend.
+- Repair in orbit needs a fabricator, shipyard core or rover at the same node; the repair agent is working on that. Do not attempt repairs yourself.
 - From tick 9,800 nothing should be in transit.
-
-## The other agent
-
-Agent "bio" is building a zero-g biopharma loop. Its labels start with bio_ and its idempotency keys with bio-. Never touch anything labelled bio_. If a rocket on the pad is not one you built, it is not yours. The return-from-orbit work is not your job.
 
 ## Rules
 
