@@ -122,6 +122,14 @@
   .lb .c.us .nm { color: var(--green); }
   .stale { color: var(--amber); }
   #err { font: 12px var(--mono); color: var(--amber); }
+  @media (max-width: 1380px) {
+    .bar { width: 56px; }
+    td { padding: 2px 4px; font-size: 13px; }
+    th { padding: 2px 4px 4px; }
+    .tile .val { font-size: 32px; }
+    .gng .verdict { font-size: 34px; }
+    .clock .tick { font-size: 26px; }
+  }
 </style>
 </head>
 <body>
@@ -348,22 +356,24 @@ function render(st) {
       <td class="num">${r.fuel_t == null ? "—" : r.fuel_t.toFixed(r.fuel_t >= 10 ? 0 : 2) + " t"}</td>
       <td>${r.fault ? '<span class="tag fail">FAULT</span>' : '<span class="dimc">ok</span>'}</td></tr>`;
   };
-  // Fit the table to the panel: fold the spent stages that do not fit into one summary row.
+  // Fit the table to the panel: fold the spent stages that do not fit into one summary row,
+  // keeping the least healthy (and any faulted) stages visible.
   const fleetBox = $("fleet").parentElement;
-  const rowsFit = Math.max(6, Math.floor((fleetBox.clientHeight - 20) / 23));
-  let shownStages = stages;
-  let folded = [];
-  if (sats.length + stages.length + 3 > rowsFit) {
-    const keep = Math.max(0, rowsFit - sats.length - 4);
-    // keep the least healthy stages visible, fold the rest
-    const byHealth = stages.slice().sort((a, b) => (a.fault === b.fault ? (a.health ?? 1) - (b.health ?? 1) : a.fault ? -1 : 1));
-    shownStages = byHealth.slice(0, keep);
-    folded = byHealth.slice(keep);
+  const byHealth = stages.slice().sort((a, b) => (a.fault === b.fault ? (a.health ?? 1) - (b.health ?? 1) : a.fault ? -1 : 1));
+  const fleetHtml = keep => {
+    const shown = keep >= stages.length ? stages : byHealth.slice(0, keep);
+    const folded = keep >= stages.length ? [] : byHealth.slice(keep);
+    const foldRow = folded.length ? `<tr><td colspan="5" class="muted">+ ${folded.length} more, lowest health ${Math.round(Math.min(...folded.map(r => r.health ?? 1)) * 100)}%, ${folded.filter(r => r.fault).length} faulted</td></tr>` : "";
+    return `<tr><th>Label</th><th>Orbit</th><th>Health</th><th>Fuel</th><th>Fault</th></tr>` +
+      (sats.length ? `<tr class="grp"><td colspan="5">Satellites · ${sats.length}</td></tr>` + sats.map(frow).join("") : "") +
+      (stages.length ? `<tr class="grp"><td colspan="5">Spent stages and lifters · ${stages.length}</td></tr>` + shown.map(frow).join("") + foldRow : "");
+  };
+  let keep = stages.length;
+  $("fleet").innerHTML = fleetHtml(keep);
+  while (keep > 0 && $("fleet").offsetHeight > fleetBox.clientHeight) {
+    keep -= 1;
+    $("fleet").innerHTML = fleetHtml(keep);
   }
-  const foldRow = folded.length ? `<tr><td colspan="5" class="muted">+ ${folded.length} more, lowest health ${Math.round(Math.min(...folded.map(r => r.health ?? 1)) * 100)}%, ${folded.filter(r => r.fault).length} faulted</td></tr>` : "";
-  $("fleet").innerHTML = `<tr><th>Label</th><th>Orbit</th><th>Health</th><th>Fuel</th><th>Fault</th></tr>` +
-    (sats.length ? `<tr class="grp"><td colspan="5">Satellites · ${sats.length}</td></tr>` + sats.map(frow).join("") : "") +
-    (stages.length ? `<tr class="grp"><td colspan="5">Spent stages and lifters · ${stages.length}</td></tr>` + shownStages.map(frow).join("") + foldRow : "");
   $("fleetAside").textContent = `${st.fleet.length} assemblies · pulse T${st.pulse_tick ?? "—"}`;
 
   // flights
@@ -383,7 +393,11 @@ function render(st) {
     if (e.type === "receipt") tag = e.ok ? '<span class="tag ok">OK</span>' : '<span class="tag fail">FAIL</span>';
     else if (e.type === "anomaly") tag = `<span class="tag anom">ANOM${e.count > 1 ? " ×" + e.count : ""}</span>`;
     else if (e.type === "message") tag = '<span class="tag msg">MSG</span>';
-    else tag = `<span class="tag ${e.severity === "warning" || e.severity === "error" ? "anom" : "ev"}">${esc((e.category || e.type || "ev").slice(0, 6).toUpperCase())}</span>`;
+    else {
+      const cat = (e.category || e.type || "event").toLowerCase();
+      const short = { maintenance: "MAINT", assay_discovery: "ASSAY", subsystem_fault: "FAULT", flight_playback: "FLIGHT" }[cat] || cat.split("_")[0].slice(0, 7).toUpperCase();
+      tag = `<span class="tag ${e.severity === "warning" || e.severity === "error" || e.severity === "critical" ? "anom" : "ev"}">${esc(short)}</span>`;
+    }
     const since = e.count > 1 ? ` <span class="dimc">(since T${e.first_tick})</span>` : "";
     return `<div class="row"><div class="tk">T${e.tick ?? "—"}</div><div>${tag}</div><div class="tx">${esc(e.text)}${since}</div></div>`;
   }).join("") || '<div class="dimc">no events yet</div>';
