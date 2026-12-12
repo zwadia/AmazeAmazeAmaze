@@ -103,3 +103,14 @@ The telemetry worker deployment uses these resources:
 Each locked resource has a `CanNotDelete` lock named `do-not-delete-worker`. The lock blocks deleting the resource and its child resources, such as PostgreSQL databases, subnets, DNS record sets, and the DNS VNet link. Updates still succeed, so CI can keep deploying new images to `sol-aaa-ground`. Owner can remove the lock, so it guards against accidental deletion only, not deliberate deletion.
 
 To retire the worker, list the locks with `az lock list -g hack-rg -o table`, then remove each one with `az lock delete --ids <lock-id>`.
+
+## FreeHand harness
+
+| Resource | Type | Purpose |
+| --- | --- | --- |
+| `sol-aaa-freehand` | Container Apps Job (manual trigger) in `sol-aaa-cae` | Runs the FreeHand agent on `freehand/mission.md`. Deploying or updating it never starts an execution. |
+| `sol-aaa-freehand` | User-assigned managed identity | The job's Azure identity: Contributor on `hack-rg`, AcrPull on `solaaa12221ecb` |
+
+The job's two secrets (`anthropic-api-key`, `spacerace-api-token`) were set once through Azure. CI (`.github/workflows/freehand.yml`) changes only the image, signing in as `sol-aaa-github-main`, which holds Container Apps Contributor on the job and Managed Identity Operator on the `sol-aaa-freehand` identity.
+
+Start a run with `az containerapp job start --subscription SOP1 -g hack-rg -n sol-aaa-freehand`. That runs the mission, which may submit match actions. For read-only checks, add `--args smoke`.

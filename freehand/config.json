@@ -1,0 +1,5 @@
+{
+ "provider": "anthropic",
+ "model_catalog_url": null,
+ "shell_environment_policy": {"exclude": ["ANTHROPIC_API_KEY"]}
+}
