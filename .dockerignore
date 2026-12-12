@@ -1,0 +1,5 @@
+**
+!requirements-ground.txt
+!ground_segment/
+ground_segment/**
+!ground_segment/*.py
